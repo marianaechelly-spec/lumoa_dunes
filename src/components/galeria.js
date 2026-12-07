@@ -1,13 +1,16 @@
-/* Galeria organizada (mapa por lugar, abas com contagem e cartões) + lightbox com ampliação, arraste e teclado */
+/* Galeria no formato catálogo: cartão lateral com mapa e lugares, abas com contagem
+   e cartões em 2 colunas (foto + etiquetas + título) + lightbox com ampliação, arraste e teclado */
 (function (L) {
   const { $, $$, h } = L.ui;
-  // Quantas imagens aparecem de cada vez
-  const pagina = () => (window.matchMedia('(max-width: 640px)').matches ? 4 : 6);
+  // Quantas imagens aparecem de cada vez (3 linhas de 2 cartões)
+  const pagina = () => 6;
   // Categorias que têm um lugar dentro do condomínio. pos = % x, % y na implantação humanizada
   const LUGARES = [['acessos', [74.2, 83]], ['casas', [49, 50]], ['lazer', [47, 17.5]], ['piscina', [24, 8.2]], ['rooftop', [14.5, 15]]];
 
   const nomeCat = (k) => L.data.categoriasGaleria.find(([c]) => c === k)[1];
   const daCat = (k) => L.data.galeria.filter((g) => k === 'todas' || g.cat === k);
+  const tagCls = (g) => 'g-pill' + (g.tipo === 'foto' ? ' g-pill--foto' : g.cat === 'dunas' ? ' g-pill--regiao' : '');
+  const lugar = (g) => (g.cat === 'dunas' ? 'Lençóis Maranhenses · MA' : 'Lumoa Dunes · Santo Amaro');
 
   L.gallery = {
     cat: 'todas',
@@ -25,7 +28,8 @@
       const map = $('#galleryMap');
       map.append(h('img', { src: L.img('implantacao-humanizada', true), alt: '', loading: 'lazy' }));
       LUGARES.forEach(([k, [x, y]]) => {
-        const pino = botao(k, { class: 'gal-pin', style: `left:${x}%;top:${y}%`, 'aria-label': nomeCat(k), title: nomeCat(k) });
+        const pino = botao(k, { class: 'gal-pin', style: `left:${x}%;top:${y}%`, 'aria-label': nomeCat(k) },
+          h('span', { class: 'gal-pin__label' }, nomeCat(k)));
         // Em tela estreita o mapa fica acima das imagens: leva o visitante até o resultado
         pino.addEventListener('click', () => {
           if (!window.matchMedia('(max-width: 900px)').matches) return;
@@ -60,17 +64,21 @@
       const lb = items.map((g) => ({ ...g, legenda: `${g.legenda} · ${L.imgTipo(g)}` }));
       const visiveis = items.slice(0, this.limite);
       this.grid.replaceChildren(...visiveis.map((g, i) => {
-        const anim = i < jaVisiveis ? 'animation:none' : `animation-delay:${(i - jaVisiveis) * 0.05}s`;
+        const anim = i < jaVisiveis ? 'animation:none' : `animation-delay:${(i - jaVisiveis) * 0.04}s`;
         const b = h('button', { class: 'g-card', type: 'button', 'aria-label': `Ampliar: ${g.legenda}. ${L.imgTipo(g)}`, style: anim },
           h('span', { class: 'g-card__media' },
             h('img', { src: L.img(g.src, g.forma !== 'w'), alt: '', loading: 'lazy', style: g.foco ? `object-position:${g.foco}` : null }),
-            h('em', { class: 'g-tag' + (g.tipo === 'foto' ? ' g-tag--foto' : '') }, L.imgTipo(g))),
-          h('span', { class: 'g-card__body' }, h('strong', null, g.legenda), h('small', null, nomeCat(g.cat))));
+            h('span', { class: 'g-pills' }, h('em', { class: tagCls(g) }, L.imgTipo(g))),
+            h('small', { class: 'g-card__where' }, lugar(g))),
+          h('span', { class: 'g-card__body' },
+            h('strong', null, g.legenda),
+            h('small', null, nomeCat(g.cat))));
         b.addEventListener('click', () => L.lightbox.open(lb, i));
         return b;
       }));
+      const falta = items.length - visiveis.length;
       $('#galleryCount').innerHTML = `<b>${visiveis.length}</b> de ${items.length} ${items.length === 1 ? 'imagem' : 'imagens'}`;
-      $('#galleryMore').hidden = visiveis.length >= items.length;
+      $('#galleryMore').hidden = falta <= 0;
     },
   };
 

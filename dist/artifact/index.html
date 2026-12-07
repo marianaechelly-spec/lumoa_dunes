@@ -358,51 +358,63 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .map figcaption { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 30px 16px 10px; font-size: 0.75rem; color: rgba(251,248,242,0.8); background: linear-gradient(transparent, rgba(8,42,43,0.85)); }
 
 /* ================= GALERIA ================= */
-.gal-head { display: grid; gap: 18px; max-width: 46ch; margin-bottom: clamp(32px, 4vw, 52px); }
-.gal { display: grid; grid-template-columns: clamp(272px, 23vw, 320px) minmax(0, 1fr); gap: 32px; align-items: start; }
-/* Painel lateral: implantação com pontos e lista de lugares */
-.gal__side { display: grid; gap: 14px; background: var(--shell); border: 1px solid var(--line); padding: 20px; }
-/* O painel só acompanha a rolagem quando cabe inteiro na tela */
-@media (min-height: 920px) { .gal__side { position: sticky; top: calc(var(--header-h) + 16px); } }
-.gal__lead { margin: 0; font-size: 0.82rem; line-height: 1.55; color: var(--muted); }
-.gal-map { position: relative; width: 100%; aspect-ratio: 2 / 3; }
+/* Formato catálogo: título à esquerda, cartão lateral com mapa e lugares, abas finas e cartões em 2 colunas */
+.gal-head { display: grid; gap: 16px; max-width: 52ch; margin-bottom: clamp(32px, 4vw, 52px); }
+.gal { display: grid; grid-template-columns: clamp(260px, 22vw, 300px) minmax(0, 1fr); gap: clamp(28px, 3vw, 48px); align-items: start; }
+
+/* Cartão lateral: implantação com pontos e lista de lugares */
+.gal__side { display: grid; gap: 14px; background: var(--white); border: 1px solid var(--line); padding: 22px 20px; }
+@media (min-height: 860px) { .gal__side { position: sticky; top: calc(var(--header-h) + 20px); } }
+.gal__lead { margin: 0; font-size: 0.8rem; line-height: 1.55; color: var(--muted); }
+.gal-map { position: relative; width: 100%; aspect-ratio: 2 / 3; background: var(--sand-2); }
 .gal-map img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .gal-pin { position: absolute; width: 32px; height: 32px; margin: -16px 0 0 -16px; padding: 0; border: 0; background: none; cursor: pointer; }
 .gal-pin::after { content: ""; position: absolute; left: 8px; top: 8px; width: 16px; height: 16px; border-radius: 50%; background: var(--gold); border: 2px solid var(--shell); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); transition: transform 0.3s var(--ease), background-color 0.3s; }
-.gal-pin:hover::after, .gal-pin.is-on::after { transform: scale(1.4); background: var(--teal-deep); }
-.gal-places { list-style: none; margin: 0; padding: 0; }
+.gal-pin:hover::after, .gal-pin:focus-visible::after, .gal-pin.is-on::after { transform: scale(1.35); background: var(--teal-deep); }
+.gal-pin__label { position: absolute; left: 50%; bottom: calc(100% - 2px); transform: translateX(-50%); padding: 3px 8px; border-radius: 99px; background: var(--teal-deep); color: var(--shell); font-size: 0.66rem; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+.gal-pin:hover .gal-pin__label, .gal-pin:focus-visible .gal-pin__label, .gal-pin.is-on .gal-pin__label { opacity: 1; }
+.gal-places { list-style: none; margin: 4px 0 0; padding: 0; }
 .gal-places li { position: relative; }
-.gal-places li:not(:last-child)::after { content: ""; position: absolute; left: 4px; top: calc(50% + 6px); height: calc(100% - 12px); width: 1px; background: var(--line); }
-.gal-place { width: 100%; display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 0.85rem; text-align: left; cursor: pointer; }
-.gal-place::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; border: 1px solid var(--gold-ink); }
-.gal-place b { margin-left: auto; min-width: 24px; padding: 1px 6px; border-radius: 99px; background: var(--sand); font-size: 0.75rem; font-weight: 500; text-align: center; }
+.gal-places li:not(:last-child)::after { content: ""; position: absolute; left: 4px; top: calc(50% + 6px); height: calc(100% - 12px); width: 1px; background: var(--line-strong); }
+.gal-place { width: 100%; display: flex; align-items: center; gap: 12px; min-height: 38px; padding: 0; border: 0; background: none; color: var(--ink-2); font: inherit; font-size: 0.82rem; text-align: left; cursor: pointer; }
+.gal-place::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; border: 1px solid var(--gold-ink); background: var(--white); transition: background-color 0.25s; }
+.gal-place b { margin-left: auto; min-width: 26px; padding: 2px 7px; border-radius: 99px; background: var(--sand); font-size: 0.7rem; font-weight: 500; text-align: center; color: var(--ink-2); }
 .gal-place:hover span, .gal-place.is-on span { color: var(--teal-deep); font-weight: 600; }
 .gal-place.is-on::before { background: var(--gold-ink); }
-.gal__all, .gal__more { border: 0; background: none; padding: 0; min-height: 40px; font: inherit; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--teal-deep); cursor: pointer; }
-.gal__all { border-top: 1px solid var(--line); padding-top: 8px; text-align: left; }
-/* Abas com contagem */
-.gtabs { display: flex; flex-wrap: wrap; column-gap: 13px; margin-bottom: 22px; border-bottom: 1px solid var(--line); }
-.gtab { border: 0; border-bottom: 2px solid transparent; background: none; padding: 0; min-height: 44px; margin-bottom: -1px; font: inherit; font-size: 0.75rem; letter-spacing: 0.02em; text-transform: uppercase; white-space: nowrap; color: var(--muted); cursor: pointer; }
-.gtab sup { margin-left: 5px; font-size: 0.65rem; color: var(--gold-ink); }
+.gal__all, .gal__more { border: 0; background: none; padding: 0; min-height: 40px; font: inherit; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--teal-deep); cursor: pointer; }
+.gal__all { border-top: 1px solid var(--line); padding-top: 10px; text-align: left; }
+.gal__all:hover, .gal__more:hover { color: var(--gold-ink); }
+
+/* Abas finas com contagem */
+.gtabs { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; column-gap: clamp(14px, 1.5vw, 24px); margin-bottom: 22px; }
+.gtabs::-webkit-scrollbar { display: none; }
+.gtab { flex: none; border: 0; border-bottom: 1px solid transparent; background: none; padding: 0; min-height: 40px; font: inherit; font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; color: var(--muted); cursor: pointer; transition: color 0.25s, border-color 0.25s; }
+.gtab sup { margin-left: 4px; font-size: 0.6rem; color: var(--gold-ink); }
 .gtab:hover { color: var(--teal-deep); }
-.gtab.is-on { color: var(--teal-deep); font-weight: 600; border-bottom-color: var(--gold-ink); }
-/* Cartões */
+.gtab.is-on { color: var(--teal); border-bottom-color: var(--teal); }
+
+/* Cartões: foto com etiquetas, título e categoria em faixa branca */
 .gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
-@media (min-width: 1200px) { .gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.g-card { display: flex; flex-direction: column; padding: 0; border: 1px solid var(--line); background: var(--shell); color: var(--ink); font: inherit; text-align: left; cursor: zoom-in; animation: fade-in 0.6s var(--ease) both; }
-.g-card__media { position: relative; display: block; overflow: hidden; aspect-ratio: 3 / 2; background: var(--sand-2); }
-.g-card__media img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 1.6s var(--ease); }
-.g-card:hover img { transform: scale(1.05); }
-.g-card__body { display: grid; gap: 4px; padding: 14px 16px 16px; }
-.g-card__body strong { font-family: var(--font-display); font-size: 1.05rem; font-weight: 400; line-height: 1.3; color: var(--teal-deep); }
-.g-card__body small { font-size: 0.75rem; color: var(--muted); }
-.gal__foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 24px; margin-top: 22px; padding-top: 10px; border-top: 1px solid var(--line); }
-.gal__foot p { margin: 0; font-size: 0.85rem; color: var(--muted); }
-.gal__foot p b { color: var(--ink); }
-.gal__more { display: inline-flex; align-items: center; gap: 10px; margin-left: auto; }
+.g-card { display: flex; flex-direction: column; padding: 0; border: 0; background: var(--white); color: var(--ink); font: inherit; text-align: left; cursor: zoom-in; box-shadow: 0 1px 2px rgba(29, 42, 41, 0.06); transition: box-shadow 0.35s var(--ease), transform 0.35s var(--ease); animation: fade-in 0.6s var(--ease) both; }
+.g-card:hover { box-shadow: 0 14px 34px rgba(8, 42, 43, 0.14); transform: translateY(-2px); }
+.g-card__media { position: relative; display: block; overflow: hidden; aspect-ratio: 4 / 3; background: var(--sand-2); }
+.g-card__media img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 1.4s var(--ease); }
+.g-card:hover .g-card__media img { transform: scale(1.04); }
+.g-card__media::after { content: ""; position: absolute; inset: 65% 0 0; background: linear-gradient(transparent, rgba(8, 42, 43, 0.55)); pointer-events: none; }
+.g-pills { position: absolute; top: 10px; left: 10px; z-index: 2; display: flex; gap: 6px; pointer-events: none; }
+.g-pill { font-style: normal; font-size: 0.6rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; padding: 5px 10px; border-radius: 99px; color: var(--shell); background: rgba(8, 42, 43, 0.82); }
+.g-pill--regiao { background: rgba(133, 99, 47, 0.92); }
+.g-pill--foto { background: var(--shell); color: var(--ok); }
+.g-card__where { position: absolute; left: 10px; bottom: 9px; z-index: 2; font-size: 0.6rem; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(251, 248, 242, 0.92); }
+.g-card__body { display: grid; gap: 6px; padding: 14px 14px 16px; }
+.g-card__body strong { font-size: 0.92rem; font-weight: 500; line-height: 1.35; color: var(--ink); }
+.g-card__body small { font-size: 0.72rem; color: var(--muted); }
+
+.gal__foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 24px; margin-top: 26px; padding-top: 12px; border-top: 1px solid var(--line-strong); }
+.gal__foot p { margin: 0; font-size: 0.75rem; color: var(--muted); }
+.gal__foot p b { margin-right: 4px; color: var(--ink); }
+.gal__more { margin-left: auto; }
 .gal__more[hidden] { display: none; }
-.gal__more svg { width: 18px; height: 18px; }
-.gal__note { margin: 6px 0 0; font-size: 0.75rem; color: var(--muted); }
 
 .lightbox { position: fixed; inset: 0; z-index: 450; background: rgba(6, 22, 23, 0.97); display: grid; grid-template-rows: auto 1fr auto; color: var(--shell); opacity: 0; visibility: hidden; transition: opacity 0.45s var(--ease), visibility 0.45s; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
 .lightbox.is-open { opacity: 1; visibility: visible; }
@@ -485,10 +497,6 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 
 /* Acesso verificado */
 .location__access { margin-top: 18px; }
-
-/* Etiqueta de identificação das imagens da galeria (sempre visível) */
-.g-tag { position: absolute; top: 10px; left: 10px; z-index: 2; font-style: normal; font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--shell); background: rgba(8,42,43,0.72); padding: 4px 8px; pointer-events: none; }
-.g-tag--foto { background: rgba(43,122,82,0.9); }
 
 /* Dúvidas frequentes */
 .faq { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(32px, 6vw, 96px); align-items: start; }
@@ -827,12 +835,13 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   .maquete__list { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; overflow: visible; }
 }
 
-/* Telas estreitas: o mapa vem acima das abas; a lista sai porque as abas já mostram as contagens */
+/* Galeria em telas estreitas: o cartão do mapa vem acima, com o mapa e a lista lado a lado */
 @media (max-width: 900px) {
-  .gal { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  .gal__side { position: static; padding: 16px; }
-  .gal-map { width: min(100%, 340px); margin-inline: auto; }
-  .gal-places, .gal__all { display: none; }
+  .gal { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .gal__side { position: static; grid-template-columns: minmax(120px, 0.8fr) minmax(0, 1fr); align-items: center; gap: 10px 18px; padding: 16px; }
+  .gal__side > .eyebrow, .gal__lead { grid-column: 1 / -1; }
+  .gal-places { margin: 0; }
+  .gal__all { grid-column: 1 / -1; }
   .gtabs { scroll-margin-top: calc(var(--header-h) + 8px); }
 }
 
@@ -861,7 +870,15 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   .rooms { grid-template-columns: 1fr; }
   .location__list div { grid-template-columns: 96px 1fr; }
   .map__park { display: none; }
-  .gallery { grid-template-columns: 1fr; gap: 14px; }
+  /* Celular: cartões menores, ainda em 2 colunas */
+  .gallery { gap: 10px; }
+  .g-pills { top: 7px; left: 7px; }
+  .g-pill { font-size: 0.55rem; padding: 4px 7px; letter-spacing: 0.06em; }
+  .g-card__where { display: none; }
+  .g-card__body { padding: 10px 10px 12px; gap: 4px; }
+  .g-card__body strong { font-size: 0.8rem; }
+  .g-card__body small { font-size: 0.66rem; }
+  .gal__lead { display: none; }
   .form__row { grid-template-columns: 1fr; }
   .footer__top { grid-template-columns: 1fr; }
   .maquete__viewport { height: 440px; }
@@ -880,11 +897,9 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 }
 @media (max-width: 640px) { .btn--3d { display: none; } }
 
-/* Celular: abas da galeria em uma linha só (arrastar para o lado) e sem setas no lazer */
+/* Celular: abas da galeria encostam nas bordas da tela e sem setas no lazer */
 @media (max-width: 640px) {
-  .gtabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); }
-  .gtabs::-webkit-scrollbar { display: none; }
-  .gtab { flex: none; }
+  .gtabs { margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); column-gap: 20px; }
   #lazer .arrows { display: none; }
 }
 
@@ -1112,24 +1127,23 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
     <div class="gal-head">
       <p class="eyebrow" data-reveal>Galeria</p>
       <h2 class="display" id="t-gal" data-reveal>Conheça antes de chegar</h2>
-      <p class="body" data-reveal>O condomínio, as casas e os Lençóis Maranhenses, organizados por assunto. Toque em uma imagem para ampliar.</p>
+      <p class="body" data-reveal>O condomínio, as casas e os Lençóis Maranhenses, separados por assunto. Toque num ponto do mapa para ver só as imagens de lá.</p>
     </div>
     <div class="gal">
       <aside class="gal__side" aria-label="Ver imagens por lugar do condomínio">
         <p class="eyebrow">Onde fica</p>
-        <p class="gal__lead">Escolha um ponto do condomínio para ver só as imagens de lá.</p>
+        <p class="gal__lead">Do acesso ao rooftop: cada ponto mostra as imagens daquele lugar.</p>
         <div class="gal-map" id="galleryMap"></div>
         <ul class="gal-places" id="galleryPlaces"></ul>
-        <button class="gal__all" type="button" id="galleryAll">Ver todas as imagens</button>
+        <button class="gal__all" type="button" id="galleryAll">Todas as imagens</button>
       </aside>
       <div class="gal__main">
         <div class="gtabs" id="galleryFilters" role="group" aria-label="Filtrar galeria"></div>
         <div class="gallery" id="gallery"></div>
         <div class="gal__foot">
           <p id="galleryCount" aria-live="polite"></p>
-          <button class="gal__more" type="button" id="galleryMore">Ver mais imagens <svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          <button class="gal__more" type="button" id="galleryMore">Ver mais imagens <span aria-hidden="true">→</span></button>
         </div>
-        <p class="gal__note">Cada imagem indica se é perspectiva ilustrativa, imagem da região ou foto real.</p>
       </div>
     </div>
   </div>
@@ -3471,16 +3485,19 @@ ${knowledge()}`;
 })(window.Lumoa);
 
 /* components/galeria.js */
-/* Galeria organizada (mapa por lugar, abas com contagem e cartões) + lightbox com ampliação, arraste e teclado */
+/* Galeria no formato catálogo: cartão lateral com mapa e lugares, abas com contagem
+   e cartões em 2 colunas (foto + etiquetas + título) + lightbox com ampliação, arraste e teclado */
 (function (L) {
   const { $, $$, h } = L.ui;
-  // Quantas imagens aparecem de cada vez
-  const pagina = () => (window.matchMedia('(max-width: 640px)').matches ? 4 : 6);
+  // Quantas imagens aparecem de cada vez (3 linhas de 2 cartões)
+  const pagina = () => 6;
   // Categorias que têm um lugar dentro do condomínio. pos = % x, % y na implantação humanizada
   const LUGARES = [['acessos', [74.2, 83]], ['casas', [49, 50]], ['lazer', [47, 17.5]], ['piscina', [24, 8.2]], ['rooftop', [14.5, 15]]];
 
   const nomeCat = (k) => L.data.categoriasGaleria.find(([c]) => c === k)[1];
   const daCat = (k) => L.data.galeria.filter((g) => k === 'todas' || g.cat === k);
+  const tagCls = (g) => 'g-pill' + (g.tipo === 'foto' ? ' g-pill--foto' : g.cat === 'dunas' ? ' g-pill--regiao' : '');
+  const lugar = (g) => (g.cat === 'dunas' ? 'Lençóis Maranhenses · MA' : 'Lumoa Dunes · Santo Amaro');
 
   L.gallery = {
     cat: 'todas',
@@ -3498,7 +3515,8 @@ ${knowledge()}`;
       const map = $('#galleryMap');
       map.append(h('img', { src: L.img('implantacao-humanizada', true), alt: '', loading: 'lazy' }));
       LUGARES.forEach(([k, [x, y]]) => {
-        const pino = botao(k, { class: 'gal-pin', style: `left:${x}%;top:${y}%`, 'aria-label': nomeCat(k), title: nomeCat(k) });
+        const pino = botao(k, { class: 'gal-pin', style: `left:${x}%;top:${y}%`, 'aria-label': nomeCat(k) },
+          h('span', { class: 'gal-pin__label' }, nomeCat(k)));
         // Em tela estreita o mapa fica acima das imagens: leva o visitante até o resultado
         pino.addEventListener('click', () => {
           if (!window.matchMedia('(max-width: 900px)').matches) return;
@@ -3533,17 +3551,21 @@ ${knowledge()}`;
       const lb = items.map((g) => ({ ...g, legenda: `${g.legenda} · ${L.imgTipo(g)}` }));
       const visiveis = items.slice(0, this.limite);
       this.grid.replaceChildren(...visiveis.map((g, i) => {
-        const anim = i < jaVisiveis ? 'animation:none' : `animation-delay:${(i - jaVisiveis) * 0.05}s`;
+        const anim = i < jaVisiveis ? 'animation:none' : `animation-delay:${(i - jaVisiveis) * 0.04}s`;
         const b = h('button', { class: 'g-card', type: 'button', 'aria-label': `Ampliar: ${g.legenda}. ${L.imgTipo(g)}`, style: anim },
           h('span', { class: 'g-card__media' },
             h('img', { src: L.img(g.src, g.forma !== 'w'), alt: '', loading: 'lazy', style: g.foco ? `object-position:${g.foco}` : null }),
-            h('em', { class: 'g-tag' + (g.tipo === 'foto' ? ' g-tag--foto' : '') }, L.imgTipo(g))),
-          h('span', { class: 'g-card__body' }, h('strong', null, g.legenda), h('small', null, nomeCat(g.cat))));
+            h('span', { class: 'g-pills' }, h('em', { class: tagCls(g) }, L.imgTipo(g))),
+            h('small', { class: 'g-card__where' }, lugar(g))),
+          h('span', { class: 'g-card__body' },
+            h('strong', null, g.legenda),
+            h('small', null, nomeCat(g.cat))));
         b.addEventListener('click', () => L.lightbox.open(lb, i));
         return b;
       }));
+      const falta = items.length - visiveis.length;
       $('#galleryCount').innerHTML = `<b>${visiveis.length}</b> de ${items.length} ${items.length === 1 ? 'imagem' : 'imagens'}`;
-      $('#galleryMore').hidden = visiveis.length >= items.length;
+      $('#galleryMore').hidden = falta <= 0;
     },
   };
 
