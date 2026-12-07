@@ -43,7 +43,7 @@
       <a href="#contato">Contato</a>
       <a href="#casas">Casas</a>
     </nav>
-    <button class="btn btn--line btn--sm header__cta" type="button" data-luna-open>Fale com a Luma</button>
+    <a class="btn btn--dark btn--sm header__cta" href="#" data-wa target="_blank" rel="noopener" hidden>Falar com consultor</a>
     <button class="menu-btn" id="menuBtn" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="drawer"><span></span><span></span></button>
   </div>
 </header>
@@ -122,7 +122,7 @@
       <p class="eyebrow" data-reveal>Lotes e maquete interativa</p>
       <h2 class="display" id="t-3d" data-reveal>Escolha o seu lote</h2>
     </div>
-    <p class="body" data-reveal>Toque em um lote para abrir a localização dele no Google Earth e ver área e situação, ou abra a lista em “Lotes”. A chave dourada marca os lotes vendidos. Use “Consultar este lote” para falar com a equipe já com o lote identificado. Implantação humanizada ilustrativa (estudo conceitual); confira a planta oficial; valores e condições vigentes são informados pela equipe comercial.</p>
+    <p class="body" data-reveal>Toque em um lote para abrir a localização dele no Google Earth e ver área e situação, ou abra a lista em “Lotes”. As cores mostram a rua de cada quadra (Ponta Verde, Rancharia e Andorinha) e a chave dourada marca os lotes vendidos. Use “Consultar no WhatsApp” para falar com a equipe já com o lote identificado. Implantação humanizada ilustrativa (estudo conceitual); confira a planta oficial; valores e condições vigentes são informados pela equipe comercial.</p>
   </div>
   <div class="wrap">
     <div class="maquete" id="maquete" data-reveal="fade">
@@ -278,35 +278,21 @@
 </section>
 
 <!-- ================= CONTATO ================= -->
-<section class="contact" id="contato" aria-labelledby="t-contato">
-  <div class="contact__img"><img src="assets/img/piscina-gazebo.webp" alt="Piscina com cascata, gazebo e bar molhado do Lumoa Dunes" loading="lazy" data-parallax="0.08"></div>
-  <div class="contact__side">
-    <div class="contact__head">
-      <p class="eyebrow" data-reveal>Contato</p>
-      <h2 class="display" id="t-contato" data-reveal>Seu próximo capítulo começa aqui.</h2>
-      <p class="body" data-reveal>Deixe seus dados e um consultor do Lumoa Dunes entrará em contato para apresentar valores, condições e disponibilidade atualizados.</p>
+<section class="section section--deep cta" id="contato" aria-labelledby="t-contato">
+  <div class="wrap cta__in">
+    <p class="eyebrow" data-reveal>Contato</p>
+    <h2 class="display" id="t-contato" data-reveal>Seu próximo capítulo<br>começa aqui</h2>
+    <p class="body" data-reveal>Valores, condições, lotes disponíveis e visitas: um consultor do Lumoa Dunes atende você direto pelo WhatsApp.</p>
+    <dl class="cta__facts" data-reveal>
+      <div><dt>WhatsApp</dt><dd><a href="#" data-wa target="_blank" rel="noopener">(98) 8730-6526</a></dd></div>
+      <div><dt>Ligar</dt><dd><a href="tel:+5598987306526">(98) 8730-6526</a></dd></div>
+      <div><dt>Visitas</dt><dd>Agendadas pelo WhatsApp</dd></div>
+    </dl>
+    <div class="cta__actions" data-reveal>
+      <a class="btn btn--wa" href="#" data-wa target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>Falar com um consultor</a>
+      <button class="btn btn--glass" type="button" data-visit>Agendar visita</button>
     </div>
-    <form class="form" id="leadForm" novalidate data-reveal>
-      <div class="field"><label for="f-nome">Nome</label><input id="f-nome" name="nome" autocomplete="name" required placeholder="Seu nome completo"><span class="err"></span></div>
-      <div class="form__row">
-        <div class="field"><label for="f-tel">Telefone / WhatsApp</label><input id="f-tel" name="telefone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="(98) 90000-0000"><span class="err"></span></div>
-        <div class="field"><label for="f-email">E-mail</label><input id="f-email" name="email" type="email" autocomplete="email" required placeholder="voce@email.com"><span class="err"></span></div>
-      </div>
-      <div class="field"><label for="f-interesse">Interesse</label>
-        <select id="f-interesse" name="interesse">
-          <option>Conhecer o empreendimento</option><option>Lotes</option><option>Casa Dunas</option><option>Casa Estrela</option><option>Agendar uma visita</option>
-        </select>
-      </div>
-      <input type="hidden" id="f-lote" name="lote" value="">
-      <p class="lote-tag" id="loteTag" hidden>Lote escolhido: <span></span> <button type="button" class="link" data-lot-clear>remover</button></p>
-      <div class="field"><label for="f-msg">Mensagem</label><textarea id="f-msg" name="mensagem" rows="3" placeholder="Conte o que você gostaria de saber"></textarea></div>
-      <label class="consent" id="consentWrap"><input type="checkbox" id="f-consent" name="consentimento"><span>Autorizo o Lumoa Dunes a usar meus dados apenas para entrar em contato sobre o empreendimento, conforme a LGPD. <a href="#privacidade" data-privacy>Política de privacidade</a></span></label>
-      <div class="form__foot">
-        <button class="btn btn--dark" type="submit" id="formSubmit">Enviar</button>
-        <span class="form__status" id="formStatus" role="status"></span>
-      </div>
-    </form>
-    <div class="contact__direct" id="contactDirect"></div>
+    <button class="link cta__luna" type="button" data-luna-open>Prefere tirar dúvidas antes? Fale com a Luma, a assistente do site.</button>
   </div>
 </section>
 <!-- ================= CASAS ================= -->
@@ -353,6 +339,11 @@
         <a href="#privacidade" data-privacy>Política de privacidade</a>
       </nav>
       <div class="footer__info">
+        <p class="footer__h">Contato</p>
+        <ul class="footer__contact">
+          <li><span>WhatsApp</span><a href="#" data-wa target="_blank" rel="noopener">(98) 8730-6526</a></li>
+          <li><span>Ligar</span><a href="tel:+5598987306526">(98) 8730-6526</a></li>
+        </ul>
         <p>Bairro Olho D’Água<br>Santo Amaro — MA · Lençóis Maranhenses</p>
         <button type="button" class="link" data-luna-open>Fale com a Luma</button>
         <button type="button" class="link" id="teamPanelBtn" hidden>Painel da equipe · interessados</button>

@@ -262,6 +262,13 @@ window.Lumoa = window.Lumoa || {};
     [15, 13, 11, 9, 7, 5, 3, 1],
   ];
   const LADOS = ['Lado esquerdo', 'Centro, à esquerda', 'Centro, à direita', 'Lado direito'];
+  // Ruas internas, conforme a planta comercial (legenda por cor). cols = colunas de L.numerosLotes
+  L.ruas = [
+    { id: 'ponta-verde', nome: 'Rua Ponta Verde', cor: '#3a9d5d', cols: [0] },
+    { id: 'rancharia', nome: 'Rua Rancharia', cor: '#e0653f', cols: [1, 2] },
+    { id: 'andorinha', nome: 'Rua Andorinha', cor: '#2b9bd6', cols: [3] },
+  ];
+  const ruaDaColuna = (q) => L.ruas.find((r) => r.cols.includes(q));
 
   // Link do Google Earth com marcador no ponto (testado: o formato /web/search/ mostra o pino)
   L.earthUrl = (lat, lng) => `https://earth.google.com/web/search/${lat},${lng}`;
@@ -281,8 +288,10 @@ window.Lumoa = window.Lumoa || {};
     const conf = L.data.lotes[n] || {};
     const situacao = L.data.situacoesLote[conf.situacao] ? conf.situacao : null;
     const numero = String(n).padStart(2, '0');
+    const rua = ruaDaColuna(q);
     return {
       n, q, r, numero,
+      rua: rua.id, ruaNome: rua.nome, ruaCor: rua.cor,
       area: conf.area || '200',
       areaConfirmada: !!conf.area,
       situacao,

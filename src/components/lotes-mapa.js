@@ -29,8 +29,6 @@
     },
   };
 
-  // Lote vendido fica em tom neutro, com a chave junto ao número
-  const SOLD = { fillColor: '#8a7f6a', fillOpacity: 0.9 };
 
   const fmtArea =(m2) => m2.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const fmtM = (m) => m.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -197,6 +195,13 @@
       Lf.DomEvent.disableClickPropagation(this.panel);
       Lf.DomEvent.disableScrollPropagation(this.panel);
 
+      // Legenda das ruas (cores da planta comercial) e dos vendidos
+      const legend = h('ul', { class: 'lotmap__legend', 'aria-label': 'Legenda' },
+        ...L.ruas.map((r) => h('li', { style: `--rua:${r.cor}` }, r.nome)),
+        h('li', { class: 'is-key', html: '<svg><use href="#i-key"/></svg>Lotes vendidos' }));
+      this.box.append(legend);
+      Lf.DomEvent.disableClickPropagation(legend);
+
       // Volta ao enquadramento do condomínio
       const reset = h('button', { class: 'tool lotmap__reset', type: 'button', 'aria-label': 'Centralizar o condomínio', title: 'Centralizar o condomínio', html: '<svg><use href="#i-pin"/></svg>' });
       reset.addEventListener('click', (e) => { e.stopPropagation(); this.fit(); });
@@ -223,7 +228,9 @@
 
     /** Estilo do lote quando não está selecionado */
     restStyle(n) {
-      return L.lote(n).vendido ? { ...this.styles.base, ...SOLD } : this.styles.base;
+      // Cor da rua, como na planta comercial; o vendido continua com a chave junto ao número
+      const lot = L.lote(n);
+      return { ...this.styles.base, fillColor: lot.ruaCor, fillOpacity: this.base === 'sat' ? 0.4 : (lot.vendido ? 0.7 : 0.9) };
     },
 
     fit() {
@@ -243,23 +250,22 @@
       if (!HASH.test(location.hash) || Number(location.hash.match(HASH)[1]) !== n) history.replaceState(null, '', '#lote-' + num);
       const share = h('button', { class: 'lotmap__share', type: 'button' }, 'Copiar link deste lote');
       share.addEventListener('click', () => copyText(this.lotUrl(n)));
-      const wa = !lote.vendido && L.leads.hasWhatsapp && L.leads.hasWhatsapp();
       const close = h('button', { class: 'lotmap__close', type: 'button', 'aria-label': 'Fechar', html: '&times;' });
       close.addEventListener('click', () => this.close());
-      const consult = h('button', { class: 'btn btn--dark btn--sm', type: 'button' }, 'Consultar este lote');
+      const consult = h('button', { class: 'btn btn--wa btn--sm', type: 'button', html: '<svg><use href="#i-wa"/></svg>Consultar no WhatsApp' });
       consult.addEventListener('click', () => L.contact.consultLot(lote));
       this.panel.replaceChildren(
         close,
         h('p', { class: 'lotmap__eyebrow' }, 'Planta georreferenciada'),
         h('h3', { class: 'lotmap__title' }, `Lote ${num}`),
+        h('span', { class: 'rua-chip', style: `--rua:${lote.ruaCor}` }, lote.ruaNome),
         h('dl', { class: 'lotmap__facts' },
           h('div', null, h('dt', null, 'Área'), h('dd', null, `${fmtArea(f.properties.area_m2)} m²`)),
           h('div', null, h('dt', null, 'Medidas'), h('dd', null, `${fmtM(d.frente)} × ${fmtM(d.fundo)} m`)),
           h('div', null, h('dt', null, 'Situação'), h('dd', null, lote.situacao ? lote.situacaoTexto : 'Sob consulta'))),
         h('div', { class: 'lotmap__actions' },
           h('a', { class: 'btn btn--line btn--sm', href: lote.earthUrl, target: '_blank', rel: 'noopener', html: '<svg><use href="#i-pin"/></svg>Google Earth' }),
-          lote.vendido ? null : consult,
-          wa ? h('a', { class: 'btn btn--wa btn--sm', href: L.contact.whatsappUrl({ lote }), target: '_blank', rel: 'noopener', html: '<svg><use href="#i-wa"/></svg>WhatsApp' }) : null),
+          lote.vendido ? null : consult),
         share,
         h('p', { class: 'lotmap__note' }, 'Área e medidas calculadas a partir das coordenadas da planta. Os valores oficiais constam na matrícula do lote.'),
       );

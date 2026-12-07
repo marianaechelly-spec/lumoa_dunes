@@ -1,140 +1,58 @@
-/* Contato (formulário), localização e painel da equipe */
+/* Contato pelo WhatsApp, localização e painel da equipe */
 (function (L) {
   const { $, $$, h, esc, toast, copyText } = L.ui;
 
   L.contact = {
     init() {
-      this.form = $('#leadForm');
-      if (!this.form) return;
-      const tel = $('#f-tel');
-      tel.addEventListener('input', () => { tel.value = L.leads.formatPhone(tel.value); });
-      this.form.addEventListener('submit', (e) => { e.preventDefault(); this.submit(); });
-      $$('input, textarea', this.form).forEach((el) => el.addEventListener('input', () => el.closest('.field, .consent')?.classList.remove('has-error')));
-      $('#f-consent').addEventListener('change', () => $('#consentWrap').classList.remove('has-error'));
-      $('#f-interesse').addEventListener('change', () => { if ($('#f-interesse').value !== 'Lotes') this.setLot(null); });
       // Seção que o visitante está vendo: vai junto na mensagem do WhatsApp
       L.bus.addEventListener('section', (e) => { this.section = e.detail; });
       this.globalButtons();
-      this.direct();
     },
 
-    /** Mensagem pronta do WhatsApp, com o lote ou a seção de origem */
-    whatsappUrl({ lote, secao } = {}) {
+    /** Link do WhatsApp com mensagem pronta: lote escolhido, texto próprio ou a seção de origem */
+    whatsappUrl({ lote, secao, texto } = {}) {
       const SECOES = { inicio: 'a página inicial', empreendimento: 'o empreendimento', implantacao: 'os lotes na maquete', localizacao: 'a localização',
         lazer: 'o lazer', galeria: 'a galeria', faq: 'as dúvidas frequentes', contato: 'o contato', casas: 'os projetos de casa' };
       const s = secao || this.section;
       let text = 'Olá! Gostaria de falar com um consultor sobre o Lumoa Dunes.';
-      if (lote) text = `Olá! Tenho interesse no ${lote.ref} do Lumoa Dunes. Pode me passar valores, condições e a situação atual desse lote?`;
+      if (texto) text = texto;
+      else if (lote) text = `Olá! Tenho interesse no ${lote.ref}${lote.ruaNome ? ` (${lote.ruaNome})` : ''} do Lumoa Dunes. Pode me passar valores, condições e a situação atual desse lote?`;
       else if (s && SECOES[s]) text += ` Estava vendo ${SECOES[s]} no site.`;
       return L.leads.whatsappUrl(text);
+    },
+
+    /** Abre a conversa no WhatsApp (chamar a partir de um clique). Sem número configurado, a Luma atende. */
+    openWhatsapp(opts) {
+      const url = this.whatsappUrl(opts);
+      if (url) { window.open(url, '_blank', 'noopener'); return; }
+      L.luna?.open?.();
     },
 
     /** Botões espalhados pela página: WhatsApp [data-wa], Agendar visita [data-visit], Política de privacidade [data-privacy] */
     globalButtons() {
       const wa = L.leads.hasWhatsapp();
-      $$('[data-wa]').forEach((a) => { a.hidden = !wa; });
+      $$('[data-wa]').forEach((a) => { a.hidden = !wa; if (wa) a.href = this.whatsappUrl(); });
       document.addEventListener('click', (e) => {
         const a = e.target.closest('[data-wa]');
         if (a) { a.href = this.whatsappUrl(); return; } // atualiza o contexto no momento do clique
         if (e.target.closest('[data-visit]')) { e.preventDefault(); this.scheduleVisit(); return; }
-        if (e.target.closest('[data-privacy]')) { e.preventDefault(); L.privacy.open(); return; }
-        if (e.target.closest('[data-lot-clear]')) { this.setLot(null); $('#f-msg').value = ''; }
+        if (e.target.closest('[data-privacy]')) { e.preventDefault(); L.privacy.open(); }
       });
     },
 
     scheduleVisit() {
-      this.setLot(null);
-      this.prefill('Agendar uma visita', 'Gostaria de agendar uma visita ao Lumoa Dunes. Melhor dia e horário para mim: ');
-      L.ui.scrollToId('contato');
+      this.openWhatsapp({ texto: 'Olá! Gostaria de agendar uma visita ao Lumoa Dunes. Quais dias e horários estão disponíveis?' });
     },
 
-    /** "Consultar este lote": leva a identificação do lote ao formulário */
+    /** "Consultar este lote": abre o WhatsApp já com o lote identificado */
     consultLot(lote) {
-      this.setLot(lote);
-      this.prefill('Lotes', `Tenho interesse no ${lote.ref}. Gostaria de saber valores, condições e a situação atual desse lote.`);
-      L.ui.scrollToId('contato');
+      this.openWhatsapp({ lote });
       L.bus.dispatchEvent(new CustomEvent('lot-consult', { detail: lote.numero }));
     },
 
-    setLot(lote) {
-      const inp = $('#f-lote'), tag = $('#loteTag');
-      if (!inp) return;
-      inp.value = lote ? lote.ref : '';
-      tag.hidden = !lote;
-      if (lote) tag.querySelector('span').textContent = lote.ref;
-    },
-
-    direct() {
-      const box = $('#contactDirect');
-      const cfg = L.config;
-      const parts = [];
-      if (L.leads.hasWhatsapp()) {
-        parts.push(h('a', { class: 'btn btn--wa', href: this.whatsappUrl({ secao: 'contato' }), 'data-wa': '', target: '_blank', rel: 'noopener', html: '<svg><use href="#i-wa"/></svg>Falar com um consultor no WhatsApp' }));
-      }
-      parts.push(h('button', { class: 'btn btn--line', type: 'button', 'data-visit': '' }, 'Agendar visita'));
-      if (L.leads.hasWhatsapp()) {
-        const num = cfg.whatsapp.replace(/\D/g, '');
-        parts.push(h('span', { class: 'copy-line', style: { color: 'var(--muted)', fontSize: '.9rem' } }, 'WhatsApp oficial: ', h('strong', null, '+' + num)));
-      }
-      if (cfg.email) parts.push(h('span', { class: 'copy-line', style: { color: 'var(--muted)', fontSize: '.9rem' } }, 'E-mail: ', h('strong', null, cfg.email)));
-      parts.push(h('button', { class: 'link', type: 'button', 'data-luna-intent': 'consultor' }, 'Prefere falar com a Luma? Ela registra seu contato.'));
-      box.replaceChildren(...parts);
-    },
-
-    prefill(interesse, msg) {
-      const sel = $('#f-interesse');
-      if (!sel) return; // formulário já enviado
-      if (interesse) [...sel.options].forEach((o) => { if (o.text === interesse) sel.value = o.text; });
-      if (msg) $('#f-msg').value = msg;
-      setTimeout(() => $('#f-nome').focus({ preventScroll: true }), 700);
-    },
-
-    async submit() {
-      const fd = new FormData(this.form);
-      const lead = Object.fromEntries(fd.entries());
-      lead.consentimento = $('#f-consent').checked;
-      const errors = L.leads.validate(lead);
-      $$('.field', this.form).forEach((f) => { f.classList.remove('has-error'); const e = f.querySelector('.err'); if (e) e.textContent = ''; });
-      $('#consentWrap').classList.toggle('has-error', !!errors.consentimento);
-      Object.entries(errors).forEach(([k, msg]) => {
-        const input = this.form.querySelector(`[name="${k}"]`);
-        const f = input && input.closest('.field');
-        if (f) { f.classList.add('has-error'); f.querySelector('.err').textContent = msg; }
-      });
-      const status = $('#formStatus');
-      if (Object.keys(errors).length) {
-        status.className = 'form__status err';
-        status.textContent = errors.consentimento && Object.keys(errors).length === 1 ? errors.consentimento : 'Revise os campos destacados.';
-        const first = this.form.querySelector('.has-error input, .has-error textarea, #f-consent');
-        if (first) first.focus();
-        return;
-      }
-      const btn = $('#formSubmit');
-      btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>Enviando';
-      status.className = 'form__status'; status.textContent = '';
-      const res = await L.leads.submit({ ...lead, origem: 'formulario' });
-      btn.disabled = false; btn.innerHTML = 'Enviar <svg><use href="#i-send"/></svg>';
-      this.result(res, lead);
-    },
-
-    result(res, lead) {
-      const status = $('#formStatus');
-      if (res.ok && res.channel !== 'whatsapp') {
-        this.form.replaceChildren(h('div', { class: 'form-success' },
-          h('div', { class: 'check', html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' }),
-          h('h3', null, `Obrigada, ${lead.nome.split(' ')[0]}!`),
-          h('p', { style: { color: 'var(--ink-2)' } }, 'Recebemos seus dados. Um consultor do Lumoa Dunes vai entrar em contato pelo telefone informado.'),
-          h('button', { class: 'btn btn--line btn--sm', type: 'button', 'data-luna-open': '' }, 'Continuar com a Luma')));
-        toast('Contato enviado para a equipe comercial.');
-        L.bus.dispatchEvent(new CustomEvent('lead', { detail: lead }));
-      } else if (res.channel === 'whatsapp') {
-        status.className = 'form__status ok';
-        status.replaceChildren('Finalize o envio pelo WhatsApp: ', h('a', { href: res.url, target: '_blank', rel: 'noopener', style: { fontWeight: 600 } }, 'abrir conversa com a equipe'));
-      } else {
-        status.className = 'form__status err';
-        status.replaceChildren('Não conseguimos enviar agora. Seus dados ficaram salvos neste aparelho. ',
-          h('button', { type: 'button', class: 'link-arrow', onclick: () => copyText(res.text) }, 'Copiar meus dados'));
-      }
+    /** Interesse em um projeto de casa (ou outro assunto): abre o WhatsApp com o assunto */
+    prefill(interesse) {
+      this.openWhatsapp(interesse ? { texto: `Olá! Tenho interesse na ${interesse} do Lumoa Dunes. Pode me passar mais informações?` } : {});
     },
   };
 

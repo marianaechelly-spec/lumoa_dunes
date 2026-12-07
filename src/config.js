@@ -7,8 +7,8 @@ window.Lumoa = window.Lumoa || {};
 window.Lumoa.config = {
   // Número oficial do WhatsApp comercial, só dígitos com DDI e DDD.
   // Ex.: '5598999999999'. Vazio = botões de WhatsApp ficam ocultos e o
-  // atendimento segue pelo formulário e pela Luma.
-  whatsapp: '',
+  // atendimento segue pela Luma.
+  whatsapp: '5598987306526', // (98) 8730-6526
 
   // Endpoint que recebe os interessados (POST JSON). Ex.: '/api/leads'
   // (ver server/leads-endpoint.js) ou um serviço de formulários.
