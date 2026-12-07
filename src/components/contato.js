@@ -53,7 +53,7 @@
       this.setLot(lote);
       this.prefill('Lotes', `Tenho interesse no ${lote.ref}. Gostaria de saber valores, condições e a situação atual desse lote.`);
       L.ui.scrollToId('contato');
-      L.bus.dispatchEvent(new CustomEvent('lot-consult', { detail: lote.pos }));
+      L.bus.dispatchEvent(new CustomEvent('lot-consult', { detail: lote.numero }));
     },
 
     setLot(lote) {
@@ -142,13 +142,13 @@
     init() {
       const cfg = L.config;
       const link = $('#mapLink');
-      // Abre o Google Maps no centro do condomínio (config.coordenadas, calculado dos KML).
+      // Abre o Google Earth no centro do condomínio (config.coordenadas, calculado dos KML).
       // Sem coordenadas, o botão pede a localização à equipe em vez de pesquisar o bairro.
       if (link) {
         if (cfg.coordenadas) {
-          link.href = `https://www.google.com/maps/search/?api=1&query=${cfg.coordenadas.lat},${cfg.coordenadas.lng}`;
+          link.href = L.earthUrl(cfg.coordenadas.lat, cfg.coordenadas.lng);
           link.target = '_blank'; link.rel = 'noopener';
-          link.textContent = 'Abrir no Google Maps';
+          link.textContent = 'Abrir no Google Earth';
           $('#mapNote').textContent = 'Ponto marcado: centro do condomínio, a partir da planta georreferenciada. As orientações de acesso são enviadas pela equipe comercial.';
         } else {
           link.removeAttribute('target');

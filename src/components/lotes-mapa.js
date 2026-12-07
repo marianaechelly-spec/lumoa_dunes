@@ -29,7 +29,10 @@
     },
   };
 
-  const fmtArea = (m2) => m2.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  // Lote vendido fica em tom neutro, com a chave junto ao número
+  const SOLD = { fillColor: '#8a7f6a', fillOpacity: 0.9 };
+
+  const fmtArea =(m2) => m2.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const fmtM = (m) => m.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const HASH = /^#lote-?(\d{1,2})$/i; // link direto: #lote-07
 
@@ -153,21 +156,23 @@
       this.styles = STYLES.planta;
       this.layers = new Map();
       this.lots = Lf.geoJSON({ type: 'FeatureCollection', features: feats.filter((f) => f.properties.numero) }, {
-        style: () => this.styles.base,
+        style: (f) => this.restStyle(f.properties.numero),
         onEachFeature: (f, layer) => {
-          const n = f.properties.numero;
+          const n = f.properties.numero, lot = L.lote(n);
           this.layers.set(n, layer);
-          layer.bindTooltip(String(n).padStart(2, '0'), { permanent: true, direction: 'center', className: 'lotmap__num', interactive: false });
-          layer.on('mouseover', () => { if (this.sel !== n) layer.setStyle(this.styles.hover); });
-          layer.on('mouseout', () => { if (this.sel !== n) layer.setStyle(this.styles.base); });
-          layer.on('click', (e) => { Lf.DomEvent.stopPropagation(e); this.select(n); });
+          layer.bindTooltip((lot.vendido ? '<svg><use href="#i-key"/></svg>' : '') + lot.numero, { permanent: true, direction: 'center', className: 'lotmap__num' + (lot.vendido ? ' is-sold' : ''), interactive: false });
+          layer.on('mouseover', () => { if (this.sel !== n && !lot.vendido) layer.setStyle(this.styles.hover); });
+          layer.on('mouseout', () => { if (this.sel !== n) layer.setStyle(this.restStyle(n)); });
+          // Clique ou toque no lote: abre a localização no Google Earth e mostra o painel
+          const abrir = () => { L.abrirNoEarth(lot); this.select(n); };
+          layer.on('click', (e) => { Lf.DomEvent.stopPropagation(e); abrir(); });
           // Teclado: cada lote vira um item focável
           layer.on('add', () => {
             const el = layer.getElement();
             if (!el) return;
             el.setAttribute('tabindex', '0'); el.setAttribute('role', 'button');
-            el.setAttribute('aria-label', `${f.properties.nome}, ${fmtArea(f.properties.area_m2)} metros quadrados`);
-            el.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); this.select(n); } });
+            el.setAttribute('aria-label', `${f.properties.nome}, ${fmtArea(f.properties.area_m2)} metros quadrados${lot.vendido ? ', vendido' : ''}. Abre a localização no Google Earth`);
+            el.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); abrir(); } });
           });
         },
       }).addTo(map);
@@ -212,8 +217,13 @@
       if (k === 'sat') { this.sat.addTo(map); this.sat.bringToBack(); } else this.sat.remove();
       map.setMaxZoom(MAX_Z[k]);
       if (this.perim) this.perim.setStyle(STYLES[k].perim);
-      this.layers.forEach((layer, n) => layer.setStyle(n === this.sel ? this.styles.active : this.styles.base));
+      this.layers.forEach((layer, n) => layer.setStyle(n === this.sel ? this.styles.active : this.restStyle(n)));
       this.syncLabels();
+    },
+
+    /** Estilo do lote quando não está selecionado */
+    restStyle(n) {
+      return L.lote(n).vendido ? { ...this.styles.base, ...SOLD } : this.styles.base;
     },
 
     fit() {
@@ -224,17 +234,16 @@
     select(n) {
       const f = L.lotesGeo.geojson.features.find((x) => x.properties.numero === n);
       if (!f) return;
-      if (this.sel && this.layers.get(this.sel)) this.layers.get(this.sel).setStyle(this.styles.base);
+      if (this.sel && this.layers.get(this.sel)) this.layers.get(this.sel).setStyle(this.restStyle(this.sel));
       this.sel = n;
       const layer = this.layers.get(n);
       layer.setStyle(this.styles.active); layer.bringToFront();
-      const num = String(n).padStart(2, '0');
+      const lote = L.lote(n), num = lote.numero;
       const d = dims(f.geometry.coordinates[0]);
       if (!HASH.test(location.hash) || Number(location.hash.match(HASH)[1]) !== n) history.replaceState(null, '', '#lote-' + num);
       const share = h('button', { class: 'lotmap__share', type: 'button' }, 'Copiar link deste lote');
       share.addEventListener('click', () => copyText(this.lotUrl(n)));
-      const lote = { pos: null, numero: num, ref: `Lote ${num} (planta georreferenciada)`, titulo: `Lote ${num}` };
-      const wa = L.leads.hasWhatsapp && L.leads.hasWhatsapp();
+      const wa = !lote.vendido && L.leads.hasWhatsapp && L.leads.hasWhatsapp();
       const close = h('button', { class: 'lotmap__close', type: 'button', 'aria-label': 'Fechar', html: '&times;' });
       close.addEventListener('click', () => this.close());
       const consult = h('button', { class: 'btn btn--dark btn--sm', type: 'button' }, 'Consultar este lote');
@@ -246,9 +255,10 @@
         h('dl', { class: 'lotmap__facts' },
           h('div', null, h('dt', null, 'Área'), h('dd', null, `${fmtArea(f.properties.area_m2)} m²`)),
           h('div', null, h('dt', null, 'Medidas'), h('dd', null, `${fmtM(d.frente)} × ${fmtM(d.fundo)} m`)),
-          h('div', null, h('dt', null, 'Situação'), h('dd', null, 'Sob consulta'))),
+          h('div', null, h('dt', null, 'Situação'), h('dd', null, lote.situacao ? lote.situacaoTexto : 'Sob consulta'))),
         h('div', { class: 'lotmap__actions' },
-          consult,
+          h('a', { class: 'btn btn--line btn--sm', href: lote.earthUrl, target: '_blank', rel: 'noopener', html: '<svg><use href="#i-pin"/></svg>Google Earth' }),
+          lote.vendido ? null : consult,
           wa ? h('a', { class: 'btn btn--wa btn--sm', href: L.contact.whatsappUrl({ lote }), target: '_blank', rel: 'noopener', html: '<svg><use href="#i-wa"/></svg>WhatsApp' }) : null),
         share,
         h('p', { class: 'lotmap__note' }, 'Área e medidas calculadas a partir das coordenadas da planta. Os valores oficiais constam na matrícula do lote.'),
@@ -264,7 +274,7 @@
     },
 
     close() {
-      if (this.sel && this.layers && this.layers.get(this.sel)) this.layers.get(this.sel).setStyle(this.styles.base);
+      if (this.sel && this.layers && this.layers.get(this.sel)) this.layers.get(this.sel).setStyle(this.restStyle(this.sel));
       this.sel = null;
       if (this.panel) this.panel.hidden = true;
       if (this.box) this.box.classList.remove('has-panel');

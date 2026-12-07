@@ -21,7 +21,7 @@ window.Lumoa.config = {
   // Centro do condomínio: centroide do perímetro (camada LIMITE_LOTEAMENTO) dos
   // KML georreferenciados da pasta kml/ — o mesmo valor que
   // tools/kml-para-geojson.mjs imprime e grava em src/data/lotes.js.
-  // O botão "Abrir no Google Maps" da seção Localização usa este ponto.
+  // O botão "Abrir no Google Earth" da seção Localização usa este ponto.
   // null = o botão pede a localização à equipe.
   coordenadas: { lat: -2.51797678, lng: -43.25319801 },
 

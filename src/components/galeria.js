@@ -1,40 +1,76 @@
-/* Galeria com filtros + lightbox com ampliação, arraste e teclado */
+/* Galeria organizada (mapa por lugar, abas com contagem e cartões) + lightbox com ampliação, arraste e teclado */
 (function (L) {
   const { $, $$, h } = L.ui;
-  // Mosaico pelo formato da foto: vertical ocupa 2 linhas, panorâmica ocupa 2 colunas
-  const SHAPE = { v: 'h2', w: 'w2' };
+  // Quantas imagens aparecem de cada vez
+  const pagina = () => (window.matchMedia('(max-width: 640px)').matches ? 4 : 6);
+  // Categorias que têm um lugar dentro do condomínio. pos = % x, % y na implantação humanizada
+  const LUGARES = [['acessos', [74.2, 83]], ['casas', [49, 50]], ['lazer', [47, 17.5]], ['piscina', [24, 8.2]], ['rooftop', [14.5, 15]]];
+
+  const nomeCat = (k) => L.data.categoriasGaleria.find(([c]) => c === k)[1];
+  const daCat = (k) => L.data.galeria.filter((g) => k === 'todas' || g.cat === k);
 
   L.gallery = {
     cat: 'todas',
     init() {
       this.grid = $('#gallery');
-      const f = $('#galleryFilters');
       if (!this.grid) return;
+      const botao = (cat, attrs, ...filhos) => {
+        const b = h('button', { type: 'button', 'data-cat': cat, ...attrs }, ...filhos);
+        b.addEventListener('click', () => this.filter(cat));
+        return b;
+      };
       L.data.categoriasGaleria.forEach(([k, label]) => {
-        const b = h('button', { class: 'chip' + (k === 'todas' ? ' is-on' : ''), type: 'button', 'data-cat': k, 'aria-pressed': String(k === 'todas') }, label);
-        b.addEventListener('click', () => this.filter(k));
-        f.append(b);
+        $('#galleryFilters').append(botao(k, { class: 'gtab' }, label, h('sup', null, String(daCat(k).length))));
       });
-      this.render();
+      const map = $('#galleryMap');
+      map.append(h('img', { src: L.img('implantacao-humanizada', true), alt: '', loading: 'lazy' }));
+      LUGARES.forEach(([k, [x, y]]) => {
+        const pino = botao(k, { class: 'gal-pin', style: `left:${x}%;top:${y}%`, 'aria-label': nomeCat(k), title: nomeCat(k) });
+        // Em tela estreita o mapa fica acima das imagens: leva o visitante até o resultado
+        pino.addEventListener('click', () => {
+          if (!window.matchMedia('(max-width: 900px)').matches) return;
+          const suave = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          $('#galleryFilters').scrollIntoView({ behavior: suave ? 'smooth' : 'auto', block: 'start' });
+        });
+        map.append(pino);
+        $('#galleryPlaces').append(h('li', null,
+          botao(k, { class: 'gal-place' }, h('span', null, nomeCat(k)), h('b', null, String(daCat(k).length)))));
+      });
+      $('#galleryAll').addEventListener('click', () => this.filter('todas'));
+      $('#galleryMore').addEventListener('click', () => {
+        const antes = this.grid.children.length;
+        this.limite += pagina();
+        this.render(antes);
+        this.grid.children[antes]?.focus({ preventScroll: true });
+      });
+      this.filter(this.cat);
     },
     filter(k) {
       this.cat = k;
-      $$('#galleryFilters .chip').forEach((b) => { const on = b.dataset.cat === k; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); });
+      this.limite = pagina();
+      $$('#galeria [data-cat]').forEach((b) => { const on = b.dataset.cat === k; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); });
+      // Abas em uma linha (celular): mantém a selecionada visível
+      const abas = $('#galleryFilters'), ativa = abas.querySelector('.is-on');
+      if (ativa) abas.scrollLeft += ativa.getBoundingClientRect().left - abas.getBoundingClientRect().left - 16;
       this.render();
     },
-    render() {
-      const items = L.data.galeria.filter((g) => this.cat === 'todas' || g.cat === this.cat);
-      this.grid.replaceChildren(...items.map((g, i) => {
-        const shape = SHAPE[g.forma] || '';
-        const b = h('button', { class: 'g-item ' + shape, type: 'button', 'aria-label': 'Ampliar: ' + g.legenda, style: `animation-delay:${Math.min(i, 10) * 0.04}s` },
-          h('img', { src: L.img(g.src, !shape.includes('w2')), alt: g.legenda, loading: 'lazy' }),
-          h('em', { class: 'g-tag' + (g.tipo === 'foto' ? ' g-tag--foto' : '') }, L.imgTipo(g)),
-          h('span', null, g.legenda));
+    // jaVisiveis: cartões que continuam na tela e não precisam animar de novo
+    render(jaVisiveis = 0) {
+      const items = daCat(this.cat);
+      const lb = items.map((g) => ({ ...g, legenda: `${g.legenda} · ${L.imgTipo(g)}` }));
+      const visiveis = items.slice(0, this.limite);
+      this.grid.replaceChildren(...visiveis.map((g, i) => {
+        const anim = i < jaVisiveis ? 'animation:none' : `animation-delay:${(i - jaVisiveis) * 0.05}s`;
+        const b = h('button', { class: 'g-card', type: 'button', 'aria-label': `Ampliar: ${g.legenda}. ${L.imgTipo(g)}`, style: anim },
+          h('span', { class: 'g-card__media' },
+            h('img', { src: L.img(g.src, g.forma !== 'w'), alt: '', loading: 'lazy', style: g.foco ? `object-position:${g.foco}` : null }),
+            h('em', { class: 'g-tag' + (g.tipo === 'foto' ? ' g-tag--foto' : '') }, L.imgTipo(g))),
+          h('span', { class: 'g-card__body' }, h('strong', null, g.legenda), h('small', null, nomeCat(g.cat))));
         b.addEventListener('click', () => L.lightbox.open(lb, i));
         return b;
       }));
-      const lb = items.map((g) => ({ ...g, legenda: `${g.legenda} · ${L.imgTipo(g)}` }));
-      $('#galleryCount').textContent = `${items.length} ${items.length === 1 ? 'imagem' : 'imagens'} · cada imagem indica se é perspectiva ilustrativa, imagem da região ou foto real`;
+      $('#galleryCount').innerHTML = `<b>${visiveis.length}</b> de ${items.length} ${items.length === 1 ? 'imagem' : 'imagens'}`;
+      $('#galleryMore').hidden = visiveis.length >= items.length;
     },
   };
 

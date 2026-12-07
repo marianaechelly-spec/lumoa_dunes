@@ -28,9 +28,10 @@ build.mjs                 junta tudo em dist/site/index.html (sem dependências)
 
 ```
 node build.mjs
+npm start        # servidor em http://localhost:3000 (site + /api/leads e /api/luna)
 ```
 Publique a pasta `dist/site/` em qualquer hospedagem estática (Vercel, Netlify, Hostinger etc.).
-Nenhuma dependência nova foi adicionada; as fontes vêm do Google Fonts (Marcellus, Jost e Allura).
+Nenhuma dependência nova foi adicionada; as fontes vêm do Google Fonts (Fraunces e Manrope).
 
 ## Antes de publicar no domínio oficial (`src/config.js`)
 
@@ -47,7 +48,7 @@ Nenhuma dependência nova foi adicionada; as fontes vêm do Google Fonts (Marcel
 
 | Campo | Quem | Para quê |
 |---|---|---|
-| `lotes` | Comercial | Número oficial, área confirmada e situação (`disponivel`, `reservado`, `vendido`) de cada lote, pela posição na maquete (A1 a D8). Lote sem cadastro aparece como "situação sob consulta". |
+| `lotes` | Comercial | Área confirmada e situação (`disponivel`, `reservado`, `vendido`) de cada lote, pelo número da planta de locação (1 a 32). Ex.: `7: { situacao: 'vendido' }` mostra o lote com uma chave. Lote sem cadastro aparece como "situação sob consulta". |
 | `local.acesso` | Gestão | Distâncias e tempos verificados a partir da entrada. |
 | `galeria` (`tipo: 'foto'`, `data`) | Engenharia | Fotos reais do terreno ou da obra, identificadas com mês e ano. |
 

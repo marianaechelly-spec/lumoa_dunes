@@ -79,19 +79,20 @@ window.Lumoa = window.Lumoa || {};
     ],
 
     // ---------------------------------------------------------------------
-    // LOTES — estoque exibido na maquete.
+    // LOTES — estoque exibido na maquete e na planta da Localização.
     // Responsável pela atualização: equipe comercial (definir o nome antes de publicar).
-    // Chave = posição do lote na maquete: quadra A, B, C ou D (da esquerda para a
-    // direita na planta de implantação) + fileira 1 a 8 (de cima para baixo).
+    // Chave = número do lote na planta de locação (1 a 32).
     // Preencha cada lote SOMENTE com dados confirmados:
-    //   numero:   número oficial do lote na planta aprovada (ex.: '17')
     //   area:     área confirmada em m² (ex.: '200')
-    //   situacao: 'disponivel' | 'reservado' | 'vendido'
-    // Exemplo:  A1: { numero: '01', area: '200', situacao: 'disponivel' },
-    // Lote ausente daqui = o site mostra a posição na maquete, a área de
-    // referência do catálogo (200 m²) e "situação sob consulta".
+    //   situacao: 'disponivel' | 'reservado' | 'vendido'  (vendido aparece com uma chave)
+    // Vendeu mais um? Acrescente o número à lista abaixo e rode `node build.mjs`.
+    // Lote ausente daqui = o site mostra a área de referência do catálogo
+    // (200 m²) e "situação sob consulta".
     // ---------------------------------------------------------------------
-    lotes: {},
+    // Vendidos conforme a planta comercial com legenda "Lotes vendidos".
+    lotes: Object.fromEntries(
+      [7, 8, 10, 12, 14, 15, 16, 19, 21, 23, 28, 29, 31].map((n) => [n, { situacao: 'vendido' }]),
+    ),
     situacoesLote: { disponivel: 'Disponível', reservado: 'Reservado', vendido: 'Vendido' },
 
     // Itens numerados exatamente como na planta de implantação do catálogo.
@@ -252,25 +253,51 @@ window.Lumoa = window.Lumoa || {};
   L.findLazer = (id) => L.data.lazer.find((x) => x.id === id || String(x.n) === String(id));
   L.findCasa = (id) => L.data.casas.find((c) => c.id === id);
 
-  // Lote pela posição na maquete (q = 0..3 → A..D, r = 0..7 → 1..8).
-  // Junta os dados confirmados de L.data.lotes com a referência do catálogo.
-  L.lote = (q, r) => {
-    const pos = 'ABCD'[q] + (r + 1);
-    const conf = L.data.lotes[pos] || {};
+  // Número de cada lote conforme a planta de locação (a mesma dos arquivos em kml/).
+  // Colunas da esquerda para a direita; em cada uma, do fundo do condomínio para a portaria.
+  L.numerosLotes = [
+    [18, 20, 22, 24, 26, 28, 30, 32],
+    [17, 19, 21, 23, 25, 27, 29, 31],
+    [16, 14, 12, 10, 8, 6, 4, 2],
+    [15, 13, 11, 9, 7, 5, 3, 1],
+  ];
+  const LADOS = ['Lado esquerdo', 'Centro, à esquerda', 'Centro, à direita', 'Lado direito'];
+
+  // Link do Google Earth com marcador no ponto (testado: o formato /web/search/ mostra o pino)
+  L.earthUrl = (lat, lng) => `https://earth.google.com/web/search/${lat},${lng}`;
+
+  // Ponto do lote: centro do polígono vindo do KML (data/lotes.js)
+  const loteUrl = (n) => {
+    const geo = L.lotesGeo && L.lotesGeo.geojson.features.find((f) => f.properties.numero === n);
+    if (!geo) return null;
+    const pts = geo.geometry.coordinates[0].slice(0, -1);
+    const media = (i) => (pts.reduce((s, p) => s + p[i], 0) / pts.length).toFixed(7);
+    return L.earthUrl(media(1), media(0));
+  };
+
+  // Lote pelo número (1 a 32). Junta os dados confirmados de L.data.lotes com a referência do catálogo.
+  L.lote = (n) => {
+    const q = L.numerosLotes.findIndex((col) => col.includes(n)), r = L.numerosLotes[q].indexOf(n);
+    const conf = L.data.lotes[n] || {};
     const situacao = L.data.situacoesLote[conf.situacao] ? conf.situacao : null;
+    const numero = String(n).padStart(2, '0');
     return {
-      pos, q, r,
-      numero: conf.numero || null,
+      n, q, r, numero,
       area: conf.area || '200',
       areaConfirmada: !!conf.area,
       situacao,
+      vendido: situacao === 'vendido',
       situacaoTexto: situacao ? L.data.situacoesLote[situacao] : 'Situação sob consulta',
       // Texto que identifica o lote no atendimento (formulário, WhatsApp e Luma)
-      ref: conf.numero ? `Lote ${conf.numero} (posição ${pos} da maquete)` : `Lote na posição ${pos} da maquete`,
-      titulo: conf.numero ? `Lote ${conf.numero}` : `Lote ${pos}`,
-      posicao: `Quadra ${'ABCD'[q]} · fileira ${r + 1} de 8, contada do fundo do condomínio para a portaria`,
+      ref: `Lote ${numero}`,
+      titulo: `Lote ${numero}`,
+      posicao: `${LADOS[q]} · fileira ${r + 1} de 8, do fundo do condomínio para a portaria`,
+      earthUrl: loteUrl(n),
     };
   };
+
+  // Abre o lote no Google Earth. Chamar somente a partir de um clique ou toque.
+  L.abrirNoEarth = (lote) => { if (lote.earthUrl) window.open(lote.earthUrl, '_blank', 'noopener'); };
 
   // Rótulo de identificação de cada imagem (perspectiva, região ou foto datada)
   L.imgTipo = (g) => {

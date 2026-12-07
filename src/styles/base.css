@@ -29,13 +29,13 @@ p { margin: 0; }
 .section--deep { background: var(--teal-deep); color: var(--shell); }
 
 /* Tipografia editorial */
-.eyebrow { font-size: 0.72rem; letter-spacing: 0.34em; text-transform: uppercase; color: var(--gold); font-weight: 500; display: flex; align-items: center; gap: 14px; }
+.eyebrow { font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold-ink); font-weight: 600; display: flex; align-items: center; gap: 14px; }
 .eyebrow::before { content: ""; width: 28px; height: 1px; background: currentColor; }
 .section--deep .eyebrow { color: var(--gold-soft); }
 .display { font-size: var(--fs-2xl); color: var(--teal-deep); letter-spacing: -0.005em; }
 .section--deep .display { color: var(--shell); }
-.lead { font-size: var(--fs-lg); font-weight: 300; color: var(--ink); line-height: 1.6; max-width: 56ch; }
-.body { color: var(--ink-2); font-weight: 300; max-width: 60ch; }
+.lead { font-size: var(--fs-lg); font-weight: 400; color: var(--ink); line-height: 1.6; max-width: 56ch; }
+.body { color: var(--ink-2); font-weight: 400; max-width: 60ch; }
 .section--deep .body { color: rgba(251, 248, 242, 0.75); }
 .quote { font-family: var(--font-display); font-size: clamp(1.3rem, 1rem + 0.9vw, 1.75rem); color: var(--teal); line-height: 1.35; max-width: 30ch; }
 .section-top { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 24px 64px; align-items: end; margin-bottom: clamp(40px, 5vw, 72px); }
@@ -48,7 +48,7 @@ p { margin: 0; }
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
   min-height: 52px; padding: 0 30px; border-radius: 0;
   background: var(--b-bg); color: var(--b-fg); border: 1px solid var(--b-bd); text-decoration: none;
-  font-size: 0.74rem; letter-spacing: 0.22em; text-transform: uppercase; font-weight: 500;
+  font-size: 0.8125rem; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600;
   transition: background-color 0.4s var(--ease), color 0.4s var(--ease), border-color 0.4s var(--ease);
   position: relative; overflow: hidden; isolation: isolate;
 }
@@ -56,19 +56,19 @@ p { margin: 0; }
 .btn:hover::after { transform: scaleX(1); transform-origin: left; }
 .btn:hover { color: var(--b-hfg, var(--white)); border-color: var(--b-hover, var(--gold)); }
 .btn svg { width: 16px; height: 16px; flex: none; }
-.btn--gold { --b-bg: var(--gold); --b-bd: var(--gold); --b-fg: var(--white); --b-hover: var(--teal-deep); }
+.btn--gold { --b-bg: var(--gold-ink); --b-bd: var(--gold-ink); --b-fg: var(--white); --b-hover: var(--teal-deep); }
 .btn--glass { --b-bg: rgba(251, 248, 242, 0.06); --b-fg: var(--shell); --b-bd: rgba(251, 248, 242, 0.5); --b-hover: var(--shell); --b-hfg: var(--teal-deep); backdrop-filter: blur(6px); }
 .btn--line { --b-bg: transparent; --b-fg: var(--teal-deep); --b-bd: rgba(12, 59, 60, 0.35); --b-hover: var(--teal-deep); --b-hfg: var(--shell); }
 .btn--dark { --b-bg: var(--teal-deep); --b-bd: var(--teal-deep); }
 .btn--wa { --b-bg: #1f8f5a; --b-bd: #1f8f5a; --b-hover: #187448; }
-.btn--sm { min-height: 42px; padding: 0 20px; font-size: 0.68rem; }
+.btn--sm { min-height: 42px; padding: 0 20px; font-size: 0.75rem; }
 .btn[disabled] { opacity: 0.55; pointer-events: none; }
 .link { background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(214,189,146,0.5); }
 
 .tool { width: 44px; height: 44px; display: inline-grid; place-items: center; border: 1px solid rgba(251, 248, 242, 0.3); background: rgba(8, 42, 43, 0.45); color: var(--shell); backdrop-filter: blur(10px); padding: 0; transition: background-color 0.3s, border-color 0.3s; border-radius: 0; }
 .tool:hover { background: var(--gold); border-color: var(--gold); }
 .tool svg { width: 18px; height: 18px; }
-.tool--txt { width: auto; padding: 0 16px; gap: 8px; display: inline-flex; align-items: center; font-size: 0.7rem; letter-spacing: 0.16em; text-transform: uppercase; }
+.tool--txt { width: auto; padding: 0 16px; gap: 8px; display: inline-flex; align-items: center; font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; }
 .tool.is-on { background: var(--gold); border-color: var(--gold); }
 
 .arrows { display: flex; gap: 8px; }

@@ -12,6 +12,7 @@
   --teal-deep: #0c3b3c;      /* lagoa funda */
   --teal-ink: #082a2b;
   --gold: #b08a52;           /* dourado discreto */
+  --gold-ink: #85632f;       /* dourado para texto em fundo claro (contraste AA) */
   --gold-soft: #d6bd92;
   --ink: #1d2a29;
   --ink-2: #44524f;
@@ -24,8 +25,8 @@
   --ok: #2b7a52;
 
   /* Tipografia */
-  --font-display: 'Marcellus', 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
-  --font-body: 'Jost', 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-body: 'Manrope', 'Segoe UI', system-ui, sans-serif;
   --font-script: 'Allura', 'Brush Script MT', cursive;
 
   --fs-xs: 0.75rem;
