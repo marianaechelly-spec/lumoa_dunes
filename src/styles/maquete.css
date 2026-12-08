@@ -8,7 +8,8 @@
 .maquete__viewport:focus-visible { box-shadow: inset 0 0 0 2px var(--gold); }
 .maquete__camera { position: absolute; left: 58%; top: 50%; will-change: transform; --inv: 1; }
 .maquete__world { position: absolute; inset: 0; }
-.m3-floor { position: absolute; left: 0; top: 0; background: url(assets/img/implantacao-humanizada.webp) center / 100% 100% no-repeat; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45); pointer-events: none; }
+.is-near .m3-floor { background-image: url(assets/img/implantacao-humanizada.webp); }
+.m3-floor { position: absolute; left: 0; top: 0; background-position: center; background-size: 100% 100%; background-repeat: no-repeat; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45); pointer-events: none; }
 .m3-lot { position: absolute; border: 0; padding: 0; background: transparent; transition: background-color 0.3s, box-shadow 0.3s; cursor: pointer; }
 .m3-lot:hover { background: rgba(214, 189, 146, 0.28); box-shadow: inset 0 0 0 1px rgba(251, 248, 242, 0.7); }
 .m3-lot.is-on { background: rgba(214, 189, 146, 0.45); box-shadow: inset 0 0 0 2px var(--gold); }
@@ -66,6 +67,7 @@
 .m3-lotinfo dt { font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); padding-top: 3px; }
 .m3-lotinfo dd { margin: 0; color: var(--ink-2); }
 .m3-card__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+.m3-card__body .lot-geo { margin-top: 4px; }
 .lot-status { display: inline-block; font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; padding: 3px 8px; border: 1px solid currentColor; line-height: 1.4; white-space: nowrap; }
 .lot-status--disponivel { color: #1f7a4d; }
 .lot-status--reservado { color: #9a6a1c; }

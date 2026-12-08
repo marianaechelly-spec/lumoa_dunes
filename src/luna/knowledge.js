@@ -1,8 +1,11 @@
 /* =========================================================================
    LUMA — Base de conhecimento do atendimento guiado
-   Todas as respostas usam apenas informações de Lumoa.data (catálogo oficial).
-   Regra de ouro: a Luma NUNCA informa preços, condições de pagamento,
-   disponibilidade de lotes, prazos de obra ou qualquer dado comercial.
+   Todas as respostas usam apenas informações de Lumoa.data (catálogo oficial,
+   lotes vendidos marcados na planta e geometria dos KML).
+   Regra de ouro: a Luma NUNCA informa preços, condições de pagamento, taxas,
+   prazos de obra ou qualquer dado comercial. Sobre lotes, diz só o que a
+   planta do site mostra (vendidos com a chave); os demais a equipe confirma.
+   Teste: npm run testar-luma (tools/testar-luma.mjs).
    ========================================================================= */
 (function (L) {
   const D = L.data;
@@ -19,9 +22,20 @@
   };
 
   const COMERCIAL =
-    'Valores, condições de pagamento e disponibilidade de lotes são informados exclusivamente pela nossa equipe comercial, sempre atualizados. Prefiro não passar nenhuma informação que não seja oficial.';
+    'Valores e condições de pagamento são informados exclusivamente pela nossa equipe comercial, sempre atualizados. Prefiro não passar nenhum número que não seja oficial.';
 
   const amenityCard = (it) => ({ img: it.img, plan: it.img ? null : it, title: `${it.n}. ${it.nome}`, text: it.desc });
+
+  // Lotes vendidos (marcados com a chave na planta) e medida típica, calculada dos KML
+  const vendidos = () => Object.keys(D.lotes).map(Number).filter((n) => L.lote(n).vendido).sort((a, b) => a - b);
+  const medidaTipica = () => {
+    const g = [];
+    for (let n = 1; n <= 32; n++) { const x = L.geoLote && L.geoLote(n); if (x) g.push(x); }
+    if (!g.length) return null;
+    const m = (k) => Math.round(g.reduce((s, x) => s + x[k], 0) / g.length);
+    return { frente: m('frente'), fundo: m('fundo') };
+  };
+  const lista = (ns) => ns.map((n) => String(n).padStart(2, '0')).join(', ').replace(/, (\d+)$/, ' e $1');
 
   const I = {};
 
@@ -34,7 +48,7 @@
   };
 
   I.sobre = {
-    kw: ['empreendimento', 'sobre', 'conhecer', 'o que e', 'lumoa', 'conceito', 'projeto', 'apresenta', 'apresentar', 'me conta', 'conte mais', 'historia', 'proposta'],
+    kw: ['empreendimento', 'sobre', 'conhecer', 'o que e', 'lumoa', 'conceito', 'projeto', 'apresenta', 'apresentar', 'me conta', 'conte mais', 'historia', 'proposta', 'condominio fechado', 'fechado', 'loteamento', 'o que voces fazem', 'o que voces vendem', 'como funciona o condominio', 'tipo de empreendimento'],
     r: () => ({
       say: [
         `O **Lumoa Dunes** fica em **Santo Amaro, no Maranhão**, o portal mais autêntico dos Lençóis Maranhenses. ${T.conceito}`,
@@ -48,36 +62,100 @@
   };
 
   I.localizacao = {
-    kw: ['onde', 'fica', 'localiza', 'localizacao', 'endereco', 'santo amaro', 'olho d agua', 'olho dagua', 'bairro', 'mapa', 'regiao', 'lencois', 'chegar', 'como chego', 'distancia', 'perto', 'longe', 'cidade', 'maranhao', 'parque nacional'],
+    kw: ['onde', 'fica', 'localiza', 'localizacao', 'endereco', 'santo amaro', 'olho d agua', 'olho dagua', 'bairro', 'mapa', 'regiao', 'lencois', 'chegar', 'como chego', 'distancia', 'perto', 'longe', 'cidade', 'maranhao', 'parque nacional', 'sao luis', 'barreirinhas', 'estrada', 'rodovia', 'como ir', 'endereco da obra', 'endereco do condominio',
+      'maps', 'google maps', 'gmaps', 'earth', 'google earth', 'satelite', 'imagem de satelite', 'vista de satelite', 'gps', 'waze', 'rota', 'cep', 'coordenada', 'coordenadas',
+      'latitude', 'longitude', 'street view', 'pin', 'localizacao exata', 'ponto exato', 'ver de cima', 'visto de cima', 'como chegar', 'link do mapa', 'link do maps', 'link da localizacao', 'manda o link', 'me manda o link', 'passa o link'],
+    r: (ctx) => {
+      const q = ctx.q || '';
+      const links = L.config.coordenadas ? [{ label: 'Google Maps', act: 'link', href: L.condominioLinks().mapsUrl }, { label: 'Google Earth', act: 'link', href: L.condominioLinks().earthUrl }] : [];
+      const mapa = links.length && / (maps|earth|satelite|gps|waze|link|coordenadas?|pin|street|cep|latitude|longitude|de cima|exata|exato) /.test(q);
+      const dist = / (km|quilometros|distancia|quanto tempo|horas|longe|perto) /.test(q);
+      if (mapa) links[0].primary = true;
+      return {
+        say: [
+          mapa ? 'Toque em **Google Maps** ou **Google Earth** abaixo: o ponto marca o centro do condomínio, pela planta georreferenciada.' : null,
+          dist ? 'A distância e o tempo de viagem até o condomínio não constam no catálogo que eu tenho; a equipe comercial envia a rota.' : null,
+          `O Lumoa Dunes está em **Santo Amaro — MA**, no **bairro Olho D’Água**. ${T.santoAmaro}`,
+          mapa ? null : `${T.localizacao} ${T.localizacaoUnica}`,
+          links.length && !mapa ? 'Nos botões **Google Maps** e **Google Earth**, o ponto marca o centro do condomínio, pela planta georreferenciada.' : null,
+          'A localização exata da entrada e a melhor rota até lá são enviadas pela nossa equipe comercial.',
+        ].filter(Boolean),
+        cards: [{ img: 'dunas-lagoas', title: 'Lençóis Maranhenses', text: 'Dunas e lagoas cristalinas' }],
+        actions: [
+          ...(mapa ? links : []),
+          { label: 'Ver no mapa', act: 'goto', to: 'localizacao' },
+          ...(mapa ? [] : links),
+          { label: 'Pedir a rota a um consultor', act: 'lead', interesse: 'Localização e rota' },
+        ],
+        quick: ['sobre', 'lotes', 'consultor'],
+      };
+    },
+  };
+
+  // Estrada, veículo e transporte até o condomínio: não estão no catálogo
+  I.acesso = {
+    priority: 6,
+    kw: ['4x4', 'tracao', 'tracionado', 'carro normal', 'carro baixo', 'carro comum', 'carro de passeio', 'qualquer carro', 'ir de carro', 'chegar de carro', 'estrada', 'estrada de terra', 'estrada de areia',
+      'estrada boa', 'onibus', 'transfer', 'van', 'aviao', 'de aviao', 'voo', 'a pe', 'caminhando', 'transporte', 'trajeto'],
     r: () => ({
       say: [
-        `O Lumoa Dunes está em **Santo Amaro — MA**, no **bairro Olho D’Água**. ${T.santoAmaro}`,
-        `${T.localizacao} ${T.localizacaoUnica}`,
-        'A localização exata da entrada e a melhor rota até lá são enviadas pela nossa equipe comercial.',
+        'As condições da estrada e do acesso até o condomínio (tipo de veículo, transporte e tempo de viagem) não constam no catálogo que eu tenho. A equipe comercial envia a rota e orienta sobre o acesso.',
+        'O que posso afirmar: o Lumoa Dunes fica em **Santo Amaro — MA**, no **bairro Olho D’Água**.',
       ],
-      cards: [{ img: 'dunas-lagoas', title: 'Lençóis Maranhenses', text: 'Dunas e lagoas cristalinas' }],
-      actions: [{ label: 'Ver no mapa', act: 'goto', to: 'localizacao' }],
-      quick: ['sobre', 'lotes', 'consultor'],
+      actions: [{ label: 'Pedir a rota a um consultor', act: 'lead', interesse: 'Localização e rota', primary: true },
+        ...(L.config.coordenadas ? [{ label: 'Google Maps', act: 'link', href: L.condominioLinks().mapsUrl }] : [])],
+      quick: ['localizacao', 'consultor'],
     }),
   };
 
   I.lotes = {
-    kw: ['lote', 'lotes', 'terreno', 'terrenos', 'metragem', 'tamanho', 'm2', 'metros', 'quantos lotes', 'area total', 'area loteada', 'unidades', 'quantas unidades', '200'],
-    r: () => ({
-      say: [
-        'O condomínio tem **apenas 32 lotes**, e **cada lote possui 200 m²**.',
-        'A **área total é de 10.840 m²**, com **6.400 m² de área loteada**. Os lotes ficam organizados ao redor da via interna, com o núcleo de lazer e o rooftop com mirante.',
-        'Na maquete, toque em um lote ou abra a lista **Lotes** para ver posição, área e situação. Em **Consultar este lote**, a equipe já recebe qual lote você escolheu.',
-      ],
-      cards: [{ img: 'implantacao', title: 'Implantação', text: '32 lotes de 200 m² e 13 espaços numerados' }],
-      actions: [{ label: 'Explorar a maquete', act: 'goto', to: 'implantacao' }],
-      quick: ['disponibilidade', 'casas', 'lazer', 'consultor'],
-    }),
+    kw: ['lote', 'lotes', 'terreno', 'terrenos', 'metragem', 'tamanho', 'm2', 'metros', 'quantos lotes', 'area total', 'area loteada', 'unidades', 'quantas unidades', '200',
+      'mede', 'medem', 'medida', 'medidas', 'dimensao', 'dimensoes', 'frente', 'fundo', 'largura', 'comprimento', 'tamanho do lote', 'tamanho do terreno', 'quanto mede', 'quantas casas', 'quantas residencias', 'mapa dos lotes', 'mapa de lotes', 'planta dos lotes', 'planta de lotes'],
+    r: () => {
+      const m = medidaTipica();
+      return {
+        say: [
+          'O condomínio tem **apenas 32 lotes**, e **cada lote possui 200 m²**.',
+          m ? `Pela planta georreferenciada, cada lote mede **cerca de ${m.frente} m de frente por ${m.fundo} m de fundo**. As medidas oficiais constam na matrícula de cada lote.` : null,
+          'A **área total é de 10.840 m²**, com **6.400 m² de área loteada**. Os lotes ficam ao longo das vias internas, com o núcleo de lazer e o rooftop com mirante.',
+          'Na maquete, toque em um lote ou abra a lista **Lotes** para ver posição, área e situação, e abrir o lote no Google Earth ou no Google Maps.',
+        ].filter(Boolean),
+        cards: [{ img: 'implantacao', title: 'Implantação', text: '32 lotes de 200 m² e 13 espaços numerados' }],
+        actions: [{ label: 'Ver os lotes na maquete', act: 'lots', primary: true }],
+        quick: ['disponibilidade', 'casa-opcional', 'lazer', 'consultor'],
+      };
+    },
   };
   Q.disponibilidade = 'Há lotes disponíveis?';
 
+  // "lote 7", "o lote 21 está vendido?" (o número vem de engine.detect → ctx.lote)
+  I['lote-n'] = {
+    r: (ctx) => {
+      const lote = L.lote(ctx.lote || 1);
+      const q = ctx.q || '';
+      const pedeMapa = !!lote.earthUrl && / (mapa|maps|earth|satelite|link|gps|localizacao|onde fica|onde e|de cima) /.test(q);
+      const pedeMaquete = !pedeMapa && / (maquete|implantacao) /.test(q);
+      const sat = / (satelite|de cima|contorno) /.test(q);
+      const geo = [...(lote.geo ? [{ label: 'Ver no satélite', act: 'sat', n: lote.n, primary: pedeMapa && sat }] : []), ...(lote.earthUrl ? [{ label: 'Google Maps', act: 'link', href: lote.mapsUrl, primary: pedeMapa && !sat }, { label: 'Google Earth', act: 'link', href: lote.earthUrl }] : [])];
+      if (pedeMapa && !sat) geo.push(geo.shift());
+      const maq = { label: 'Ver na maquete', act: 'lots', n: lote.n, primary: pedeMaquete || (lote.vendido && !pedeMapa) };
+      const cons = lote.vendido ? [] : [{ label: 'Consultar este lote', act: 'lead', interesse: lote.ref, primary: !pedeMapa && !pedeMaquete }];
+      const acts = pedeMapa ? [...geo, maq, ...cons] : pedeMaquete ? [maq, ...cons, ...geo] : [...cons, maq, ...geo];
+      const abre = pedeMapa ? (sat ? `Em **Ver no satélite** você vê o contorno do **${lote.titulo}** sobre a imagem de satélite, aqui no site; no **Google Earth** e no **Google Maps** o ponto marca o centro do lote.` : `O **${lote.titulo}** no **Google Maps** e no **Google Earth** está nos botões abaixo: o ponto marca o centro do lote, pela planta georreferenciada.`)
+        : pedeMaquete ? `Toque em **Ver na maquete** para ver o **${lote.titulo}** na implantação.` : null;
+      const onde = `Fica em: ${lote.posicao.replace(' · ', ', ')}. Área de **${lote.area} m²**${lote.medidas ? ` (${lote.medidas} pela planta georreferenciada; as medidas oficiais constam na matrícula)` : ''}.`;
+      return {
+        say: [abre, ...(lote.vendido
+          ? [`O **${lote.titulo}** já foi **vendido**: ele aparece com a chave dourada na planta.`, onde, 'Quer ver os lotes que não estão marcados como vendidos?']
+          : [`O **${lote.titulo}** não está marcado como vendido na planta.`, onde, 'Quem confirma a situação atual e as condições é a equipe comercial: em **Consultar este lote** ela já recebe o número.'])].filter(Boolean),
+        actions: acts,
+        quick: lote.vendido ? ['disponibilidade', 'lotes'] : ['lotes', 'casa-opcional'],
+      };
+    },
+  };
+
   I.implantacao = {
-    kw: ['implantacao', 'planta do condominio', 'mapa do condominio', 'layout', 'distribuicao', 'masterplan', 'planta geral'],
+    kw: ['implantacao', 'planta do condominio', 'mapa do condominio', 'layout', 'distribuicao', 'masterplan', 'planta geral', 'maquete', 'maquete 3d', 'maquete virtual', '3d'],
     r: () => ({
       say: [
         'Na implantação você vê os 32 lotes e os 13 espaços numerados do condomínio:',
@@ -100,15 +178,30 @@
   };
 
   I.infraestrutura = {
-    kw: ['infraestrutura', 'infra', 'seguranca', 'estrutura', 'sustentavel', 'servicos', 'acesso', 'controle de acesso'],
+    kw: ['infraestrutura', 'infra', 'estrutura', 'sustentavel', 'acesso', 'controle de acesso'],
     r: () => ({
       say: [
         'Na infraestrutura do condomínio, o catálogo apresenta:',
         '<ul>' + D.lazer.filter((x) => x.grupo === 'infra').map((x) => `<li><strong>${x.nome}</strong> — ${x.desc}</li>`).join('') + '</ul>',
-        'Detalhes técnicos de cada item, como sistemas e equipamentos, são apresentados pela equipe comercial.',
+        'Água, energia, esgoto, pavimentação, internet e o funcionamento da portaria e da segurança não estão detalhados no catálogo. Para não errar, a equipe comercial confirma cada item.',
       ],
       actions: [{ label: 'Ver infraestrutura na planta', act: 'plan', id: 'portaria' }],
       quick: ['lazer', 'lotes', 'consultor'],
+    }),
+  };
+
+  // Serviços e segurança: a resposta direta vem primeiro (não estão no catálogo), depois o que o catálogo mostra
+  I.servicos = {
+    priority: 4,
+    kw: ['seguranca', 'seguro', 'segura', 'servicos', 'agua', 'energia', 'luz', 'eletrica', 'esgoto', 'saneamento', 'pavimentacao', 'pavimentada', 'asfalto', 'asfaltada', 'asfaltado', 'calcamento',
+      'internet', 'wifi', 'wi fi', 'fibra', '24h', '24 horas', 'portaria 24h', 'portaria 24 horas', 'camera', 'cameras', 'monitoramento', 'vigilancia', 'vigia', 'muro', 'murado', 'cercado'],
+    r: () => ({
+      say: [
+        'Esse detalhe não consta no catálogo que eu tenho: água, energia, esgoto, pavimentação, internet e o funcionamento da portaria e da segurança são confirmados pela equipe comercial.',
+        `O que o catálogo mostra de infraestrutura: ${D.lazer.filter((x) => x.grupo === 'infra').map((x) => x.nome.toLowerCase()).join(', ').replace(/, ([^,]+)$/, ' e $1')}.`,
+      ],
+      actions: [{ label: 'Falar com um consultor', act: 'lead', primary: true }, { label: 'Ver a portaria na planta', act: 'plan', id: 'portaria' }],
+      quick: ['infraestrutura', 'lazer'],
     }),
   };
 
@@ -130,13 +223,13 @@
     recarga: ['recarga', 'carro eletrico', 'carregador', 'eletrico', 'tomada veicular'],
     petplay: ['pet', 'pets', 'petplay', 'cachorro', 'cachorros', 'animal', 'animais', 'cao', 'gato'],
     'area-tecnica': ['area tecnica', 'tecnica', 'casa de maquinas'],
-    playground: ['playground', 'parquinho', 'kids', 'infantil', 'brinquedo', 'brinquedos', 'espaco kids'],
+    playground: ['playground', 'parquinho', 'kids', 'infantil', 'brinquedo', 'brinquedos', 'espaco kids', 'crianca', 'criancas', 'brincar', 'filho', 'filhos', 'filha', 'filhas', 'bebe', 'neto', 'netos'],
     redario: ['redario', 'rede', 'redes', 'descansar'],
-    piscina: ['piscina', 'bar molhado', 'hidromassagem', 'prainha', 'nadar'],
+    piscina: ['piscina', 'bar molhado', 'hidromassagem', 'prainha', 'nadar', 'piscina infantil', 'piscina para criancas', 'piscina pras criancas'],
     gazebo: ['gazebo'],
     rooftop: [],
     churrasqueira: ['churrasqueira', 'churrasco', 'gourmet'],
-    estacionamento: ['estacionamento', 'vaga', 'vagas', 'visitantes', 'estacionar'],
+    estacionamento: ['estacionamento', 'vaga', 'vagas', 'visitantes', 'estacionar', 'carro', 'carros', 'deixar o carro', 'deixo o carro'],
   };
   D.lazer.forEach((it) => {
     if (it.id === 'rooftop') { I['amenity:rooftop'] = I.mirante; return; }
@@ -152,14 +245,31 @@
   });
 
   I.casas = {
-    kw: ['casa', 'casas', 'modelos', 'modelo', 'projetos', 'projeto arquitetonico', 'construir', 'construcao', 'opcoes de casa', 'arquitetura', 'residencia'],
+    kw: ['casa', 'casas', 'modelos', 'modelo', 'projetos', 'projeto arquitetonico', 'construir', 'construcao', 'opcoes de casa', 'arquitetura', 'residencia', 'tamanho da casa', 'tamanho das casas', 'fachada', 'fachadas'],
     r: () => ({
-      say: ['O Lumoa Dunes oferece **2 opções de projeto** para você escolher:', T.arquitetura],
+      say: ['O Lumoa Dunes oferece **2 projetos de casa, opcionais**: você compra o lote e escolhe se quer construir um deles.', T.arquitetura],
       cardsRow: D.casas.map((c) => ({ img: c.imagens[0].src, title: c.nome, text: c.tipo, spec: [[c.suites, 'suítes'], [c.area, 'm²']], act: { act: 'house', id: c.id } })),
       actions: [{ label: 'Ver as casas', act: 'goto', to: 'casas' }],
-      quick: ['casa-dunas', 'casa-estrela', 'comparar', 'plantas'],
+      quick: ['casa-dunas', 'casa-estrela', 'comparar', 'casa-opcional'],
     }),
   };
+
+  // "Sou obrigado a comprar a casa?" (antes caía em "obrigado")
+  I['casa-opcional'] = {
+    priority: 10,
+    kw: ['obrigado a comprar', 'obrigada a comprar', 'obrigado a construir', 'obrigada a construir', 'sou obrigado', 'sou obrigada', 'obrigatorio', 'obrigatoria',
+      'preciso construir', 'tenho que construir', 'preciso comprar a casa', 'tenho que comprar', 'posso construir', 'meu proprio projeto', 'projeto proprio', 'minha propria casa',
+      'so o lote', 'apenas o lote', 'so o terreno', 'apenas o terreno', 'comprar so', 'opcional', 'opcionais', 'casa inclusa', 'casa incluida', 'vem com casa', 'ja vem com a casa', 'lote com casa', 'casa pronta', 'regras de construcao', 'regras para construir', 'regras pra construir', 'normas de construcao', 'juntar lotes', 'juntar dois lotes'],
+    r: () => ({
+      say: [
+        'O Lumoa Dunes vende **lotes de 200 m²**. Os projetos de casa **Dunas** e **Estrela** são **opcionais**: você não é obrigado a construir um deles.',
+        'A forma de contratação, o que está incluído no custo e as regras de construção do condomínio são apresentados pela equipe comercial.',
+      ],
+      actions: [{ label: 'Ver os projetos de casa', act: 'goto', to: 'casas' }],
+      quick: ['lotes', 'casas', 'consultor'],
+    }),
+  };
+  Q['casa-opcional'] = 'Preciso construir a casa?';
 
   const casaIntent = (id) => ({
     r: (ctx) => {
@@ -178,7 +288,7 @@
   I['casa-estrela'] = { kw: ['estrela', 'casa estrela', 'sobrado', 'dois pavimentos', '2 pavimentos', 'quatro suites', '4 suites', '116', '116,55', 'modelo estrela', 'dois andares'], ...casaIntent('estrela') };
 
   I.comparar = {
-    kw: ['comparar', 'comparacao', 'diferenca', 'diferencas', 'qual melhor', 'qual a melhor', 'versus', ' vs ', 'qual escolher', 'qual das duas'],
+    kw: ['comparar', 'comparacao', 'diferenca', 'diferencas', 'qual melhor', 'qual a melhor', 'versus', ' vs ', 'qual escolher', 'qual das duas', 'mais quartos', 'mais suites', 'maior casa', 'qual e maior', 'qual a maior', 'diferenca entre', 'entre as casas', 'entre os modelos', 'qual casa', 'melhor casa', 'familia grande', 'sem escada', 'um so nivel', 'idoso', 'idosa', 'idosos', 'acessibilidade'],
     r: () => ({
       say: [
         'Veja a diferença entre os dois projetos:',
@@ -221,16 +331,64 @@
   };
 
   I.galeria = {
-    kw: ['fotos', 'foto', 'imagens', 'imagem', 'galeria', 'ver fotos', 'video', 'videos', 'tour'],
+    kw: ['fotos', 'foto', 'imagens', 'imagem', 'galeria', 'ver fotos', 'video', 'videos', 'tour', 'mostra', 'mostrar', 'como e o lugar', 'como e o condominio', 'como e por dentro',
+      'vista aerea', 'vistas aereas', 'foto aerea', 'fotos aereas', 'imagem aerea', 'aerea', 'aereas', 'drone'],
+    r: (ctx) => {
+      const q = ctx.q || '';
+      // Quatro imagens direto no chat, para quem quer ver rápido; tocar abre em tela cheia
+      const aerea = / (aerea|aereas|drone|de cima) /.test(q);
+      const video = / (video|videos|tour) /.test(q);
+      const escolha = (aerea ? D.galeria.filter((g) => g.cat === 'aereas').slice(0, 4).map((g) => g.src) : ['por-do-sol-lencois', 'aereo-condominio', 'piscina-gazebo', 'rooftop-musica'])
+        .map((src) => D.galeria.find((g) => g.src === src)).filter(Boolean);
+      const lb = escolha.map((g) => ({ src: g.src, legenda: `${g.legenda} · ${L.imgTipo(g)}` }));
+      return {
+        say: [
+          video ? 'O site não tem vídeo do condomínio. Vídeos e fotos atuais a equipe comercial pode enviar para você.' : null,
+          aerea ? 'Separei as **vistas aéreas** da galeria (perspectivas ilustrativas do projeto). Toque em uma para ampliar.' : `Separei algumas das **${D.galeria.length} imagens** da galeria. Toque em uma para ampliar.`,
+        ].filter(Boolean),
+        cardsRow: escolha.map((g, i) => ({ img: g.src, title: g.legenda, text: L.imgTipo(g), gallery: lb.slice(i).concat(lb.slice(0, i)) })),
+        actions: [{ label: 'Abrir a galeria', act: 'goto', to: 'galeria', primary: true }, aerea ? { label: 'Só vistas aéreas', act: 'gallery', cat: 'aereas' } : { label: 'Só dunas e lagoas', act: 'gallery', cat: 'dunas' },
+          ...(video ? [{ label: 'Pedir vídeo a um consultor', act: 'lead', interesse: 'Vídeo e fotos atuais' }] : [])],
+        quick: ['lazer', 'casas', 'localizacao'],
+      };
+    },
+  };
+
+  // "tem foto de verdade ou é tudo desenho?": o catálogo identifica cada imagem (L.imgTipo)
+  I['fotos-reais'] = {
+    priority: 6,
+    kw: ['foto real', 'fotos reais', 'foto de verdade', 'fotos de verdade', 'imagem de verdade', 'imagens de verdade', 'desenho', 'ilustrativa', 'ilustrativas', 'render', 'foto da obra', 'fotos da obra', 'foto do terreno', 'fotos do terreno'],
+    r: () => {
+      const reais = D.galeria.filter((g) => g.tipo === 'foto');
+      return {
+        say: [
+          reais.length
+            ? `A galeria tem **${reais.length} ${reais.length === 1 ? 'foto real' : 'fotos reais'}** com data; as demais imagens do condomínio são **perspectivas ilustrativas** e as de dunas e lagoas são **imagens da região**.`
+            : 'As imagens do condomínio na galeria são **perspectivas ilustrativas** do projeto; as de dunas e lagoas são **imagens da região**. Cada imagem traz essa identificação.',
+          'Fotos atuais do terreno e da obra a equipe comercial pode enviar para você.',
+        ],
+        actions: [{ label: 'Abrir a galeria', act: 'goto', to: 'galeria', primary: true }, { label: 'Pedir fotos atuais', act: 'lead', interesse: 'Fotos atuais do terreno' }],
+        quick: ['galeria', 'lotes', 'consultor'],
+      };
+    },
+  };
+
+  // Serviços perto, distâncias e hospedagem não estão no catálogo (local.acesso vazio)
+  I.arredores = {
+    priority: 6,
+    kw: ['mercado', 'supermercado', 'farmacia', 'hospital', 'posto de saude', 'escola', 'escolas', 'padaria', 'restaurante', 'restaurantes', 'comercio', 'hotel', 'hoteis', 'pousada', 'pousadas', 'hospedagem', 'hospedar', 'passar as ferias', 'praia', 'aeroporto'],
     r: () => ({
-      say: ['A galeria reúne as imagens do catálogo oficial: vistas aéreas, dunas e lagoas, fachadas, casas, piscina, rooftop, áreas de lazer e paisagismo.'],
-      actions: [{ label: 'Abrir a galeria', act: 'goto', to: 'galeria' }, { label: 'Só dunas e lagoas', act: 'gallery', cat: 'dunas' }],
-      quick: ['lazer', 'casas', 'localizacao'],
+      say: [
+        'Distâncias e serviços perto do condomínio (mercado, escola, saúde, praia, aeroporto) e opções de hospedagem não constam no catálogo que eu tenho. A equipe comercial pode orientar sobre isso e sobre a melhor rota.',
+        `O que posso afirmar: o Lumoa Dunes fica em **Santo Amaro — MA**, no **bairro Olho D’Água**, e comercializa lotes de 200 m². ${T.localizacaoUnica}`,
+      ],
+      actions: [{ label: 'Falar com um consultor', act: 'lead', primary: true }, { label: 'Ver no mapa', act: 'goto', to: 'localizacao' }],
+      quick: ['localizacao', 'sobre'],
     }),
   };
 
   I.valorizacao = {
-    kw: ['valorizacao', 'valoriza', 'investir', 'investimento', 'retorno', 'rentabilidade', 'aluguel', 'alugar', 'temporada', 'renda'],
+    kw: ['valorizacao', 'valoriza', 'investir', 'investimento', 'retorno', 'rentabilidade', 'aluguel', 'alugar', 'temporada', 'renda', 'airbnb', 'vale a pena', 'lucro', 'revender', 'revenda', 'valorizou', 'valorizar'],
     r: () => ({
       say: [`Posso contar o que é concreto: são apenas 32 lotes de 200 m², com lazer completo e Mirante Panorâmico. ${T.localizacaoUnica}`, 'Valorização futura, retorno, rentabilidade ou uso para locação não podem ser garantidos e não fazem parte do catálogo. Um consultor pode conversar com você sobre o seu objetivo.'],
       quick: ['consultor', 'mirante', 'lotes'],
@@ -239,7 +397,8 @@
 
   I.precos = {
     priority: 10,
-    kw: ['preco', 'precos', 'valor', 'valores', 'quanto custa', 'custa', 'custo', 'parcela', 'parcelas', 'entrada', 'financiamento', 'financiar', 'pagamento', 'pagar', 'condicoes', 'condicao', 'desconto', 'tabela', 'a vista', 'prestacao', 'reais', 'r$', 'orcamento', 'caro', 'barato'],
+    kw: ['preco', 'precos', 'valor', 'valores', 'quanto custa', 'custa', 'custo', 'parcela', 'parcelas', 'valor de entrada', 'valor da entrada', 'quanto de entrada', 'dar entrada', 'dar de entrada', 'entrada facilitada', 'entrada minima', 'entrada e parcelas', 'financiamento', 'financiar', 'pagamento', 'pagar', 'condicoes', 'condicao', 'desconto', 'tabela', 'a vista', 'prestacao', 'reais', 'r$', 'orcamento', 'caro', 'barato',
+      'parcelar', 'parcelado', 'parcelamento', 'financiado', 'financia', 'pix', 'cartao', 'consorcio', 'fgts', 'quanto sai', 'quanto fica', 'quanto e o lote', 'valor do lote', 'mil', 'quanto ta', 'quanto esta o lote', 'quanto esta o terreno', 'quanto vale', 'quanto cobram', 'permuta', 'permutar', 'aceita troca', 'na troca'],
     r: () => ({
       say: [COMERCIAL, 'Posso pedir para um consultor entrar em contato com você?'],
       actions: [{ label: 'Sim, quero um consultor', act: 'lead', primary: true }],
@@ -249,12 +408,21 @@
 
   I.disponibilidade = {
     priority: 10,
-    kw: ['disponivel', 'disponiveis', 'disponibilidade', 'vendido', 'vendidos', 'restam', 'sobrou', 'sobraram', 'ainda tem', 'tem lote', 'unidades livres', 'esgotado', 'reservar', 'reserva'],
-    r: () => ({
-      say: ['A disponibilidade de lotes muda com frequência, por isso só a equipe comercial pode confirmar quais unidades estão livres neste momento.', 'Quer que um consultor fale com você?'],
-      actions: [{ label: 'Falar com um consultor', act: 'lead', primary: true }],
-      quick: ['lotes', 'implantacao', 'casas'],
-    }),
+    kw: ['disponivel', 'disponiveis', 'disponibilidade', 'vendido', 'vendidos', 'restam', 'sobrou', 'sobraram', 'ainda tem', 'tem lote', 'unidades livres', 'esgotado', 'reservar', 'reserva',
+      'quantos faltam', 'quantos sobraram', 'quantos vendidos', 'livre', 'livres', 'ja vendeu', 'chave', 'estao a venda', 'ainda a venda', 'lotes a venda', 'ainda estao', 'quantos ainda', 'quantos restam'],
+    r: () => {
+      const v = vendidos();
+      return {
+        say: [
+          v.length
+            ? `Na planta do site, **${v.length} dos 32 lotes** aparecem como vendidos, marcados com a chave dourada: ${lista(v)}.`
+            : 'Na planta do site, nenhum lote está marcado como vendido no momento.',
+          'Os demais aparecem como **sob consulta**: a situação muda com frequência, então a equipe comercial confirma quais estão livres agora.',
+        ],
+        actions: [{ label: 'Ver os lotes na maquete', act: 'lots', primary: true }, { label: 'Falar com um consultor', act: 'lead' }],
+        quick: ['lotes', 'casa-opcional'],
+      };
+    },
   };
 
   I.prazo = {
@@ -267,9 +435,51 @@
     }),
   };
 
+  // Texto do FAQ do site ("Como estão a obra e a documentação?")
+  I.documentacao = {
+    priority: 8,
+    kw: ['documentacao', 'documento', 'documentos', 'escritura', 'registro', 'registrado', 'matricula', 'cartorio', 'regularizado', 'regularizacao', 'legalizado', 'legalizacao',
+      'aprovado', 'aprovacao', 'alvara', 'licenca', 'licenciamento', 'prefeitura', 'contrato', 'garantia', 'e legal', 'tudo certo com', 'golpe', 'fraude', 'seguro comprar', 'convencao', 'regimento', 'regulamento', 'estatuto', 'ambiental', 'preservacao', 'meio ambiente', 'incorporacao'],
+    r: () => ({
+      say: [
+        'A equipe comercial apresenta a **documentação do empreendimento**, a situação atual da obra e a previsão de entrega.',
+        'A área e as medidas oficiais de cada lote constam na **matrícula do lote**; peça à equipe para ver esses documentos antes de fechar negócio.',
+      ],
+      actions: [{ label: 'Falar com um consultor', act: 'lead', primary: true }],
+      quick: ['realizacao', 'lotes'],
+    }),
+  };
+  Q.realizacao = 'Quem é o responsável?';
+
+  // Taxas mensais e impostos não estão no catálogo
+  I.taxa = {
+    priority: 10,
+    kw: ['taxa', 'taxas', 'taxa de condominio', 'taxa condominial', 'cota condominial', 'condominio mensal', 'mensalidade', 'iptu', 'imposto', 'impostos',
+      'quanto e o condominio', 'quanto custa o condominio', 'valor do condominio', 'quanto pago de condominio', 'custo mensal', 'manutencao'],
+    r: () => ({
+      say: ['Taxa de condomínio, IPTU e outros custos mensais não constam no catálogo que eu tenho. Para não passar um número errado, a equipe comercial informa esses valores.'],
+      actions: [{ label: 'Falar com um consultor', act: 'lead', primary: true }],
+      quick: ['lazer', 'infraestrutura'],
+    }),
+  };
+
+  // Época das lagoas: depende das chuvas de cada ano e não há fonte oficial com datas, então a Luma não crava meses
+  I.epoca = {
+    priority: 8,
+    kw: ['melhor epoca', 'epoca', 'quando ir', 'quando visitar os lencois', 'lagoas cheias', 'lagoa cheia', 'lagoas secas', 'periodo de chuva', 'chuva', 'chuvas', 'estacao', 'alta temporada', 'baixa temporada', 'clima', 'que mes', 'qual mes'],
+    r: () => ({
+      say: [
+        'As lagoas dos Lençóis Maranhenses se formam com as chuvas, e o nível muda de um ano para o outro. Não tenho uma fonte oficial com datas, então prefiro não arriscar um mês.',
+        `Antes de viajar, vale conferir as orientações do ${D.local.parque} (ICMBio) e das agências locais. A equipe comercial também combina com você a melhor data para conhecer o condomínio.`,
+      ],
+      actions: [{ label: 'Agendar uma visita', act: 'lead', interesse: 'Agendar uma visita', primary: true }],
+      quick: ['localizacao', 'galeria'],
+    }),
+  };
+
   I.visita = {
     priority: 6,
-    kw: ['visitar', 'visita', 'conhecer pessoalmente', 'agendar', 'agendamento', 'plantao', 'stand', 'decorado', 'ir ate'],
+    kw: ['visitar', 'visita', 'conhecer pessoalmente', 'agendar', 'agendamento', 'plantao', 'stand', 'decorado', 'ir ate', 'pessoalmente', 'ver de perto', 'ir ver', 'ir conhecer', 'conhecer o lugar', 'conhecer o terreno', 'marcar'],
     r: () => ({
       say: ['Que ótimo que você quer conhecer o Lumoa Dunes de perto! As visitas são agendadas com a equipe comercial.', 'Posso registrar seu contato para um consultor combinar a visita com você?'],
       actions: [{ label: 'Sim, quero agendar', act: 'lead', primary: true, interesse: 'Agendar uma visita' }],
@@ -279,17 +489,27 @@
 
   I.consultor = {
     priority: 7,
-    kw: ['consultor', 'corretor', 'atendente', 'humano', 'pessoa', 'falar com alguem', 'vendedor', 'whatsapp', 'zap', 'telefone', 'contato', 'ligar', 'ligacao', 'equipe comercial', 'comercial', 'atendimento'],
+    kw: ['consultor', 'corretor', 'corretora', 'atendente', 'humano', 'pessoa', 'falar com alguem', 'vendedor', 'whatsapp', 'zap', 'telefone', 'contato', 'ligar', 'ligacao', 'equipe comercial', 'comercial', 'atendimento',
+      'email', 'e mail', 'instagram', 'insta', 'redes sociais', 'como falo', 'como falar', 'falar com voces', 'fale conosco', 'numero de telefone', 'quero comprar', 'comprar', 'tenho interesse', 'interessado', 'interessada', 'me liga', 'me ligue', 'compra', 'como comprar', 'processo de compra', 'como funciona a compra', 'passo a passo'],
     r: () => {
+      const wa = L.leads.hasWhatsapp();
       const actions = [{ label: 'Deixar meu contato', act: 'lead', primary: true }];
-      if (L.leads.hasWhatsapp()) actions.push({ label: 'Chamar no WhatsApp', act: 'whatsapp' });
+      if (wa) actions.push({ label: 'Chamar no WhatsApp', act: 'whatsapp' });
       actions.push({ label: 'Ir para o formulário', act: 'goto', to: 'contato' });
-      return { say: ['Com prazer! Um consultor pode apresentar valores, condições e disponibilidade atualizados.', 'Como você prefere seguir?'], actions };
+      return {
+        say: [
+          'Com prazer! Um consultor pode apresentar valores, condições e disponibilidade atualizados.',
+          wa ? 'Você pode deixar seu contato comigo, chamar no WhatsApp ou usar o formulário.' : 'O contato é feito por aqui: eu anoto seu **nome e telefone** e um consultor retorna. Se preferir, use o formulário do site.',
+        ],
+        actions,
+      };
     },
   };
 
   I.realizacao = {
-    kw: ['construtora', 'incorporadora', 'quem constroi', 'responsavel', 'fogaca', 'empresa', 'quem esta por tras', 'realizacao'],
+    priority: 6,
+    kw: ['construtora', 'incorporadora', 'quem constroi', 'responsavel', 'fogaca', 'fogaca empreendimentos', 'empresa', 'quem esta por tras', 'realizacao',
+      'historia da empresa', 'historia da fogaca', 'quem e a fogaca', 'quem fez', 'quem vende', 'dono', 'donos', 'empresa responsavel', 'confiavel', 'idonea', 'idealizou', 'idealizador', 'quem criou', 'quem idealizou'],
     r: () => ({
       say: ['O catálogo oficial do Lumoa Dunes traz a assinatura da **Fogaça Empreendimentos**. Informações institucionais e documentação do empreendimento são apresentadas pela equipe comercial.'],
       quick: ['sobre', 'consultor'],
@@ -297,16 +517,30 @@
   };
 
   I.luna = {
-    kw: ['quem e voce', 'quem e vc', 'voce e', 'robo', 'bot', 'inteligencia artificial', 'ia', 'luma', 'luna', 'seu nome', 'assistente'],
+    kw: ['quem e voce', 'voce e um robo', 'voce e uma pessoa', 'voce e real', 'robo', 'bot', 'inteligencia artificial', 'ia', 'luma', 'luna', 'seu nome', 'assistente'],
     r: () => ({
-      say: ['Eu sou a **Luma**, a assistente virtual do Lumoa Dunes. Conheço cada detalhe do catálogo oficial e estou aqui para apresentar o empreendimento, mostrar as casas, os espaços de lazer e conectar você à nossa equipe.', 'Valores e disponibilidade eu deixo com os consultores, para você receber sempre a informação oficial.'],
+      say: ['Eu sou a **Luma**, a assistente virtual do Lumoa Dunes. Conheço cada detalhe do catálogo oficial e estou aqui para apresentar o empreendimento, mostrar as casas, os espaços de lazer e conectar você à nossa equipe.', 'Valores e condições eu deixo com os consultores, para você receber sempre a informação oficial.'],
       quick: ['sobre', 'casas', 'lazer', 'consultor'],
     }),
   };
 
   I.menu = {
-    kw: ['menu', 'ajuda', 'opcoes', 'o que voce faz', 'o que vc faz', 'como funciona', 'inicio', 'voltar', 'outros assuntos', 'outro assunto'],
+    kw: ['menu', 'ajuda', 'opcoes', 'o que voce faz', 'o que vc faz', 'como funciona isso', 'como funciona aqui', 'inicio', 'voltar', 'outros assuntos', 'outro assunto', 'comeco', 'recomecar', 'do zero'],
     r: () => ({ say: ['Posso ajudar com estes assuntos:'], quick: ['sobre', 'lotes', 'casas', 'lazer', 'localizacao', 'infraestrutura', 'galeria', 'consultor'] }),
+  };
+
+  // Comandos do painel ("volta pra conversa", "minimiza", "fecha o chat"): a Luma explica a seta e o ×
+  I.painel = {
+    priority: 8,
+    kw: ['volta pra conversa', 'voltar pra conversa', 'volta pro chat', 'voltar pro chat', 'voltar a conversa', 'cade a conversa', 'cade o chat', 'continuar conversa', 'continuar a conversa',
+      'fecha o chat', 'fechar o chat', 'fecha a conversa', 'fechar a conversa', 'fecha isso', 'pode fechar', 'fecha a janela', 'fechar a janela', 'sai daqui', 'sai da frente', 'tira da frente',
+      'minimiza', 'minimizar', 'esconde', 'esconder', 'esconde o chat', 'recolhe', 'recolher', 'diminui o chat', 'diminuir o chat'],
+    r: (ctx) => {
+      const q = ctx.q || '';
+      if (/ (fecha|fechar|sai daqui) /.test(q)) return { say: ['Tudo bem! Para encerrar, toque no **X** no alto do painel. Se quiser só tirar a conversa da frente, a **seta** recolhe o painel numa aba e eu continuo de onde paramos.'], quick: ['consultor'] };
+      if (/ (minimiza|minimizar|esconde|esconder|recolhe|recolher|diminui|diminuir|frente) /.test(q)) return { say: ['É só tocar na **seta** no alto do painel: a conversa fica recolhida numa aba e continua de onde paramos quando você tocar nela.'], quick: ['menu'] };
+      return { say: ['Estou aqui! A conversa continua de onde paramos. Sobre o que você quer saber agora?'], quick: ['sobre', 'lotes', 'casas', 'lazer', 'localizacao', 'consultor'] };
+    },
   };
 
   I.obrigado = {
@@ -317,6 +551,10 @@
   I.tchau = {
     kw: ['tchau', 'ate logo', 'ate mais', 'ate breve', 'falou', 'encerrar', 'sair'],
     r: () => ({ say: ['Foi um prazer conversar com você! Quando quiser, é só me chamar aqui no canto da tela. Até breve!'], quick: ['consultor'] }),
+  };
+
+  I.recusa = {
+    r: () => ({ say: ['Tudo bem, sem pressa! Fico por aqui: quando quiser, é só me chamar.'], quick: ['menu', 'galeria', 'consultor'] }),
   };
 
   I.fallback = {

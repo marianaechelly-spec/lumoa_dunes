@@ -4,7 +4,7 @@
    alternativa. O Leaflet só é baixado quando o visitante abre a vista, então não pesa no
    carregamento da página. */
 (function (L) {
-  const { $, h, toast, copyText } = L.ui;
+  const { $, h, toast } = L.ui;
   const LEAFLET = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/';
   // Imagem Esri: nesta região só há foto real até o zoom 17; acima disso é ampliada.
   const TILES = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
@@ -34,7 +34,7 @@
 
   const fmtArea =(m2) => m2.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const fmtM = (m) => m.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const HASH = /^#lote-?(\d{1,2})$/i; // link direto: #lote-07
+  const HASH = /^#lote-?(\d{1,2})$/i; // link direto vindo de fora (#lote-07); o site não cria mais esse link
 
   // Distância em metros entre dois pontos [lng, lat] (aproximação local, precisa para poucos metros)
   const R = 6371008.8, rad = Math.PI / 180;
@@ -93,8 +93,17 @@
       this.toggle(true).then(() => { if (this.map) this.select(n); });
     },
 
-    lotUrl(n) {
-      return location.href.replace(/#.*$/, '') + '#lote-' + String(n).padStart(2, '0');
+    /** "Ver o contorno no satélite" (cartão da maquete e Luma): abre a planta em Satélite com o lote destacado */
+    async showLot(n) {
+      if (!this.fig || !Number.isInteger(n)) return;
+      const ir = () => this.fig.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+      ir();
+      await this.toggle(true);
+      if (!this.map) return;
+      this.setBase('sat');
+      this.select(n);
+      // A planta cresce ao abrir: reposiciona para o mapa ficar inteiro na tela
+      setTimeout(ir, 120);
     },
 
     syncQuiet() {
@@ -163,16 +172,15 @@
           layer.bindTooltip((lot.vendido ? '<svg><use href="#i-key"/></svg>' : '') + lot.numero, { permanent: true, direction: 'center', className: 'lotmap__num' + (lot.vendido ? ' is-sold' : ''), interactive: false });
           layer.on('mouseover', () => { if (this.sel !== n && !lot.vendido) layer.setStyle(this.styles.hover); });
           layer.on('mouseout', () => { if (this.sel !== n) layer.setStyle(this.restStyle(n)); });
-          // Clique ou toque no lote: abre a localização no Google Earth e mostra o painel
-          const abrir = () => { L.abrirNoEarth(lot); this.select(n); };
-          layer.on('click', (e) => { Lf.DomEvent.stopPropagation(e); abrir(); });
+          // Clique ou toque no lote: só mostra o painel (Google Earth e Google Maps ficam em botões nele)
+          layer.on('click', (e) => { Lf.DomEvent.stopPropagation(e); this.select(n); });
           // Teclado: cada lote vira um item focável
           layer.on('add', () => {
             const el = layer.getElement();
             if (!el) return;
             el.setAttribute('tabindex', '0'); el.setAttribute('role', 'button');
-            el.setAttribute('aria-label', `${f.properties.nome}, ${fmtArea(f.properties.area_m2)} metros quadrados${lot.vendido ? ', vendido' : ''}. Abre a localização no Google Earth`);
-            el.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); abrir(); } });
+            el.setAttribute('aria-label', `${f.properties.nome}, ${fmtArea(f.properties.area_m2)} metros quadrados${lot.vendido ? ', vendido' : ''}. Mostra área, situação e os botões Google Earth e Google Maps`);
+            el.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); this.select(n); } });
           });
         },
       }).addTo(map);
@@ -240,15 +248,12 @@
       layer.setStyle(this.styles.active); layer.bringToFront();
       const lote = L.lote(n), num = lote.numero;
       const d = dims(f.geometry.coordinates[0]);
-      if (!HASH.test(location.hash) || Number(location.hash.match(HASH)[1]) !== n) history.replaceState(null, '', '#lote-' + num);
-      const share = h('button', { class: 'lotmap__share', type: 'button' }, 'Copiar link deste lote');
-      share.addEventListener('click', () => copyText(this.lotUrl(n)));
       const wa = !lote.vendido && L.leads.hasWhatsapp && L.leads.hasWhatsapp();
       const close = h('button', { class: 'lotmap__close', type: 'button', 'aria-label': 'Fechar', html: '&times;' });
       close.addEventListener('click', () => this.close());
       const consult = h('button', { class: 'btn btn--dark btn--sm', type: 'button' }, 'Consultar este lote');
       consult.addEventListener('click', () => L.contact.consultLot(lote));
-      this.panel.replaceChildren(
+      this.panel.replaceChildren(...[
         close,
         h('p', { class: 'lotmap__eyebrow' }, 'Planta georreferenciada'),
         h('h3', { class: 'lotmap__title' }, `Lote ${num}`),
@@ -256,13 +261,12 @@
           h('div', null, h('dt', null, 'Área'), h('dd', null, `${fmtArea(f.properties.area_m2)} m²`)),
           h('div', null, h('dt', null, 'Medidas'), h('dd', null, `${fmtM(d.frente)} × ${fmtM(d.fundo)} m`)),
           h('div', null, h('dt', null, 'Situação'), h('dd', null, lote.situacao ? lote.situacaoTexto : 'Sob consulta'))),
-        h('div', { class: 'lotmap__actions' },
-          h('a', { class: 'btn btn--line btn--sm', href: lote.earthUrl, target: '_blank', rel: 'noopener', html: '<svg><use href="#i-pin"/></svg>Google Earth' }),
+        lote.vendido && !wa ? null : h('div', { class: 'lotmap__actions' },
           lote.vendido ? null : consult,
           wa ? h('a', { class: 'btn btn--wa btn--sm', href: L.contact.whatsappUrl({ lote }), target: '_blank', rel: 'noopener', html: '<svg><use href="#i-wa"/></svg>WhatsApp' }) : null),
-        share,
+        L.botoesMapa(lote),
         h('p', { class: 'lotmap__note' }, 'Área e medidas calculadas a partir das coordenadas da planta. Os valores oficiais constam na matrícula do lote.'),
-      );
+      ].filter(Boolean));
       this.panel.hidden = false;
       this.box.classList.add('has-panel');
       // Leva o lote para a área livre do mapa (à esquerda do painel no desktop, acima dele no celular)

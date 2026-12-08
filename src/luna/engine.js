@@ -7,11 +7,19 @@
 (function (L) {
   const KB = () => L.lunaKB;
 
+  // Abreviações comuns de quem digita no celular
+  const ABREV = { oq: 'o que', vc: 'voce', vcs: 'voces', q: 'que', pq: 'porque', tb: 'tambem', tbm: 'tambem', qto: 'quanto', qnto: 'quanto', qdo: 'quando', whats: 'whatsapp', wpp: 'whatsapp', zapzap: 'whatsapp', pfv: 'por favor', pf: 'por favor', obg: 'obrigado', vlw: 'valeu', blz: 'beleza', msg: 'mensagem', info: 'informacao', infos: 'informacoes', qnt: 'quanto', qnd: 'quando', vlr: 'valor', lt: 'lote', tel: 'telefone', fone: 'telefone', doc: 'documentacao', docs: 'documentacao' };
+
+  // Minúsculas, sem acento e sem pontuação. A vírgula só fica entre dígitos ("104,94");
+  // "r$200" vira "r$ 200" e "200m²" vira "200 m2".
   const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
-    .replace(/[’'`´]/g, ' ').replace(/[^a-z0-9$,\s]/g, ' ').replace(/\s+/g, ' ').trim();
+    .replace(/²/g, '2').replace(/\blote(s?)(\d)/g, 'lote$1 $2').replace(/[’'`´]/g, ' ')
+    .replace(/(\d),(?=\d)/g, '$1\u0001').replace(/r\$\s*/g, 'r$ ').replace(/(\d)\s*(m2|m|x)(?=\s|\d|$)/g, '$1 $2 ')
+    .replace(/[^a-z0-9$\u0001\s]/g, ' ').replace(/\u0001/g, ',').replace(/\s+/g, ' ').trim()
+    .split(' ').map((w) => ABREV[w] || w).join(' ');
 
   // Palavras genéricas valem menos na pontuação
-  const WEAK = new Set(['onde', 'fica', 'conhecer', 'sobre', 'casa', 'perto', 'longe', 'cidade', 'pessoa', 'sala', 'pronto', 'pagar', 'descansar', 'esporte', 'entrada', 'vaga', 'contato', 'atendimento', 'familia', 'criancas', 'projeto', 'tamanho', 'metros', '200']);
+  const WEAK = new Set(['onde', 'fica', 'conhecer', 'sobre', 'casa', 'perto', 'longe', 'cidade', 'pessoa', 'sala', 'pronto', 'pagar', 'descansar', 'esporte', 'entrada', 'vaga', 'contato', 'atendimento', 'familia', 'criancas', 'projeto', 'tamanho', 'metros', '200', 'mostra', 'mostrar', 'frente', 'fundo', 'seguro', 'luz', 'agua']);
 
   function score(text) {
     const t = ' ' + norm(text) + ' ';
@@ -37,12 +45,47 @@
       const ranked = score(text);
       const nt = ' ' + norm(text) + ' ';
       const ctx = this.ctx;
+      ctx.q = nt; // a resposta pode se ajustar ao que foi pedido (mapa, maquete, vídeo...)
       let id = ranked[0] ? ranked[0].id : null;
+      // "oi, tudo bem? queria ver as casas", "luma, onde fica?": a saudação e o nome da Luma não escondem a pergunta
+      if (ranked[0] && (ranked[0].id === 'saudacao' || (ranked[0].id === 'luna' && ranked[0].s <= 1.5))) {
+        const outro = ranked.find((r) => r.id !== 'saudacao' && r.id !== 'luna');
+        if (outro) id = outro.id;
+      }
 
       // Casa mencionada na mensagem atualiza o contexto
       if (/\bestrela\b/.test(nt)) ctx.house = 'estrela';
       else if (/casa dunas|modelo dunas|\bterrea\b/.test(nt)) ctx.house = 'dunas';
 
+      // "quanto é o condomínio por mês?" fala da taxa, não do preço do lote
+      if (/ (taxa|taxas|iptu|mensalidade) /.test(nt) || (/ condominio /.test(nt) && / (quanto|valor|custa|custo|pago|pagar|mes|mensal) /.test(nt) && !/ (parcela|parcelas|lote|lotes|casa|casas|terreno) /.test(nt))) id = 'taxa';
+      // "onde fica a piscina no mapa?", "mostra o rooftop na maquete": o espaço dentro do condomínio, não a cidade
+      if ((id === 'localizacao' || id === 'implantacao') && / (onde|mapa|maquete|implantacao|mostra) /.test(nt) && !/ (chego|chegar|rota|estrada|cidade|regiao|santo amaro|endereco|lencois) /.test(nt)) {
+        const esp = ranked.find((r) => (r.id.startsWith('amenity:') || r.id === 'mirante') && r.s >= 1.5);
+        if (esp) id = esp.id;
+      }
+      // "fecha", "minimiza" sozinhos
+      if (/^ (fecha|fechar|minimiza|minimizar|esconde|recolhe) $/.test(nt)) id = 'painel';
+      // "lote 7", "lote nº 21": cartão do lote (preço, visita e documentos continuam com a equipe)
+      const ml = nt.match(/ lotes? (?:n |no |numero |nr )?0?([1-9]|[12]\d|3[0-2]) /);
+      if (ml) {
+        ctx.lote = Number(ml[1]);
+        if (!['precos', 'visita', 'prazo', 'documentacao', 'taxa', 'lead'].includes(id)) return 'lote-n';
+      }
+      // "lote 9" -> "e o 10?" / "13?" / "qual o tamanho?": continua no cartão do lote
+      if (ctx.topic === 'lote-n') {
+        const mn = nt.match(/^ (?:e )?(?:o |do |no )?(?:n |numero )?0?([1-9]|[12]\d|3[0-2]) $/);
+        if (mn) { ctx.lote = Number(mn[1]); return 'lote-n'; }
+        if (id === 'lotes' && !/ (quantos|todos|outros|lotes) /.test(nt)) return 'lote-n';
+        // "lote 9" -> "mostra no mapa" / "onde fica?" / "manda o link" / "e no google earth?" / "na maquete"
+        if (/ (mapa|maps|earth|satelite|link|maquete|gps|localizacao|onde fica|onde e|de cima) /.test(nt) && !/ (condominio|lumoa|cidade|regiao|santo amaro|lotes) /.test(nt) && !['precos', 'visita', 'documentacao', 'taxa', 'painel'].includes(id)) return 'lote-n';
+      }
+      // "piscina" -> "onde fica?" / "mostra na maquete": o mesmo espaço na implantação
+      if (ctx.topic && (ctx.topic.startsWith('amenity:') || ctx.topic === 'mirante') && (!id || id === 'localizacao' || id === 'implantacao') && / (onde|mapa|maquete|implantacao|mostra) /.test(nt) && !/ (condominio|lumoa|cidade|regiao|santo amaro|endereco|chegar|chego) /.test(nt)) return ctx.topic;
+      // "10x20?": medidas do lote
+      if (!id && / \d{1,3} x \d{1,3} /.test(nt)) return 'lotes';
+      // Depois de falar de uma casa, "fotos" e "tem piscina?" são sobre a casa
+      if (ctx.topic && ctx.topic.startsWith('casa-') && (id === 'galeria' || (id === 'amenity:piscina' && !/ (condominio|lazer|area comum|areas comuns) /.test(nt)))) return ctx.topic;
       // Resposta à pergunta "de qual casa?"
       if (ctx.expect === 'house-for-plan' && (id === 'casa-dunas' || id === 'casa-estrela' || /\bdunas\b/.test(nt))) {
         ctx.house = id === 'casa-estrela' ? 'estrela' : (id === 'casa-dunas' || /\bdunas\b/.test(nt) ? 'dunas' : ctx.house);
@@ -57,10 +100,15 @@
       if (ctx.house && /\b(a outra|outra casa|outro modelo|o outro|segunda opcao)\b/.test(nt)) return ctx.house === 'dunas' ? 'casa-estrela' : 'casa-dunas';
       // Pedido de "mais detalhes" retoma o tópico atual
       if (!id && ctx.topic && /\b(mais|detalhes?|continua|continue|e ai|e entao)\b/.test(nt)) return ctx.topic;
+      // "quero saber mais", "me explica" sem assunto: começa pela apresentação
+      if (!id && /\b(saber|informacao|informacoes|explica|explicar|fala mais|conta mais|do que se trata)\b/.test(nt)) return ctx.topic || 'sobre';
       // "e a planta?", "e as fotos?" usam o contexto
       if (id === 'plantas' && !ctx.house && ctx.topic && ctx.topic.startsWith('casa-')) ctx.house = ctx.topic.slice(5);
       // Respostas curtas de concordância depois de uma oferta da Luma
       if (!id && ctx.offer && /^(sim|claro|quero|pode|pode ser|ok|beleza|bora|isso|aceito|com certeza|por favor)\b/.test(norm(text))) return ctx.offer;
+      // "não", "agora não", "vou pensar", "ok" sem assunto: não é pergunta fora do catálogo
+      if (!id && /^(nao|n|agora nao|depois|depois eu vejo|vou pensar|mais tarde|talvez depois|deixa pra depois|nao precisa)$/.test(norm(text))) return 'recusa';
+      if (!id && /^(ok|okay|certo|entendi|ta bom|ta|beleza|sim|s|hum|ah|ata|aham)$/.test(norm(text))) return 'menu';
       return id;
     },
 
@@ -88,6 +136,7 @@
       const t = this.ctx.topic || '';
       if (t === 'casa-dunas') return 'Casa Dunas';
       if (t === 'casa-estrela') return 'Casa Estrela';
+      if (t === 'lote-n' && this.ctx.lote) return L.lote(this.ctx.lote).ref;
       if (t === 'lotes' || t === 'disponibilidade') return 'Lotes';
       if (t === 'visita') return 'Agendar uma visita';
       return '';

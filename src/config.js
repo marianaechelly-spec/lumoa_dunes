@@ -21,9 +21,16 @@ window.Lumoa.config = {
   // Centro do condomínio: centroide do perímetro (camada LIMITE_LOTEAMENTO) dos
   // KML georreferenciados da pasta kml/ — o mesmo valor que
   // tools/kml-para-geojson.mjs imprime e grava em src/data/lotes.js.
-  // O botão "Abrir no Google Earth" da seção Localização usa este ponto.
+  // Os botões "Ver no Google Maps" e "Google Earth" da seção Localização usam este ponto
+  // (Google Maps e Google Earth públicos, sem conta).
   // null = o botão pede a localização à equipe.
   coordenadas: { lat: -2.51797678, lng: -43.25319801 },
+
+  // Opcional: id do mapa do Google My Maps com o contorno dos lotes (o valor de "mid=" no link de
+  // compartilhamento). Use SÓ um mapa criado numa conta Google do empreendimento, nunca numa conta pessoal:
+  // o nome da conta aparece para o visitante. Preenchido, o botão "Google Maps" abre esse mapa já no lote;
+  // vazio, abre o Google Maps público com um pino. Arquivo para importar: mapa-google/lumoa-dunes-lotes.kml
+  mapaLotesId: '',
 
   // E-mail comercial oficial (opcional). Exibido como texto selecionável.
   email: '',

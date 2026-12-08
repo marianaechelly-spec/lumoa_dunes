@@ -94,3 +94,28 @@
   .gtab { flex: none; }
   #lazer .arrows { display: none; }
 }
+
+/* ---- Localização e comparativo das casas no celular ---- */
+.map figcaption { padding-bottom: 18px; }
+@media (max-width: 640px) {
+  /* Nome abaixo do ponto, para não ficar atrás do botão da planta */
+  .map__pin { display: flex; flex-direction: column-reverse; align-items: center; transform: translate(-50%, -14px); }
+  .map figcaption { padding: 22px 12px 12px; line-height: 1.35; }
+  .compare table { min-width: 0; }
+  .compare table, .compare thead, .compare tbody { display: block; }
+  .compare tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 16px; border-bottom: 1px solid var(--line); }
+  .compare th, .compare td { border-bottom: 0; padding: 4px 0; }
+  .compare thead th:first-child { display: none; }
+  .compare thead th { font-size: 1.2rem; padding-bottom: 12px; }
+  .compare tbody th { grid-column: 1 / -1; width: auto; padding-top: 16px; }
+  .compare td { padding-bottom: 16px; }
+  .compare td[colspan] { grid-column: 1 / -1; }
+}
+
+/* Celular: a 1ª foto sobe (menos céu, mais dunas) e a sombra acompanha o texto em qualquer altura de tela */
+@media (max-width: 640px) {
+  .hero__slide:first-child img { position: absolute; left: 0; top: -32%; height: 132%; }
+  .hero__shade { background: linear-gradient(180deg, rgba(8,42,43,0.5) 0%, rgba(8,42,43,0) 18%, rgba(8,42,43,0) 70%, rgba(8,42,43,0.6) 100%); }
+  .hero__content::before { content: ""; position: absolute; z-index: -1; left: 50%; width: 100vw; transform: translateX(-50%); top: -64px; bottom: -90px; background: linear-gradient(180deg, rgba(8,42,43,0) 0, rgba(8,42,43,0.55) 80px, rgba(8,42,43,0.72) 55%, rgba(8,42,43,0.88) 100%); pointer-events: none; }
+  .hero__kicker { text-shadow: 0 1px 10px rgba(0,0,0,0.6); }
+}

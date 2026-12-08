@@ -48,7 +48,7 @@
         ...[['fachadas', 'Fachadas'], ['plantas', c.plantas.length > 1 ? 'Plantas' : 'Planta baixa'], ['interiores', 'Interiores']].map(([k, label]) =>
           h('button', { type: 'button', class: s.tab === k ? 'is-on' : '', role: 'tab', 'aria-selected': String(s.tab === k), onclick: () => { s.tab = k; s.idx = 0; s.floor = 0; this.render(c); } }, label)));
 
-      const img = h('img', { src: L.img(cur.src), alt: cur.legenda, class: cur.plan ? 'is-plan' : '' });
+      const img = h('img', { loading: 'lazy', src: L.img(cur.src), alt: cur.legenda, class: cur.plan ? 'is-plan' : '' });
       const stage = h('div', { class: 'stage' }, img,
         h('span', { class: 'stage__cap' }, cur.legenda),
         h('button', { class: 'tool stage__zoom', type: 'button', 'aria-label': 'Ampliar imagem', html: '<svg><use href="#i-expand"/></svg>', onclick: () => L.lightbox.open(items, s.idx) }));

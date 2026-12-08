@@ -12,7 +12,7 @@
       RAIL.forEach((id, i) => {
         const it = L.findLazer(id);
         const card = h('article', { class: 'slide', id: 'lazer-' + id },
-          h('div', { class: 'slide__img' }, h('img', { src: L.img(it.img), alt: it.nome, loading: 'lazy', style: it.foco ? 'object-position:' + it.foco : null }), h('span', { class: 'slide__n' }, String(it.n).padStart(2, '0'))),
+          h('div', { class: 'slide__img' }, h('img', { src: L.img(it.img, matchMedia('(max-width: 640px)').matches), alt: it.nome, loading: 'lazy', style: it.foco ? 'object-position:' + it.foco : null }), h('span', { class: 'slide__n' }, String(it.n).padStart(2, '0'))),
           h('div', { class: 'slide__body' }, h('h3', null, it.nome), h('p', null, it.desc),
             h('div', { class: 'slide__links' },
               h('button', { type: 'button', onclick: (e) => { e.stopPropagation(); L.plan.select(id); scrollToId('implantacao'); } }, 'Ver na maquete'),

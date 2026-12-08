@@ -136,8 +136,7 @@ window.Lumoa = window.Lumoa || {};
         area: '104,94',
         resumo: 'Tudo em um só nível, com rooftop, piscina privativa, deck e duas áreas livres com pergolado junto às suítes.',
         imagens: [
-          { src: 'dunas-1', legenda: 'Casa Dunas — fachada' },
-          { src: 'dunas-4', legenda: 'Casa Dunas — fachada frontal' },
+          { src: 'dunas-4', legenda: 'Casa Dunas — fachada' },
           { src: 'dunas-2', legenda: 'Casa Dunas — perspectiva lateral' },
           { src: 'dunas-3', legenda: 'Casa Dunas — perspectiva com acesso de veículos' },
         ],
@@ -163,8 +162,7 @@ window.Lumoa = window.Lumoa || {};
         area: '116,55',
         resumo: 'No térreo, duas suítes, cozinha, jantar, piscina e deck; no pavimento superior, mais duas suítes, sala TV/hall e varanda.',
         imagens: [
-          { src: 'estrela-1', legenda: 'Casa Estrela — fachada' },
-          { src: 'estrela-4', legenda: 'Casa Estrela — fachada frontal' },
+          { src: 'estrela-4', legenda: 'Casa Estrela — fachada' },
           { src: 'estrela-2', legenda: 'Casa Estrela — perspectiva lateral' },
           { src: 'estrela-3', legenda: 'Casa Estrela — perspectiva com acesso de veículos' },
         ],
@@ -205,14 +203,14 @@ window.Lumoa = window.Lumoa || {};
     // tipo: 'foto' e data: 'mm/aaaa' (ex.: { src: 'obra-2026-11', cat: 'aereas', tipo: 'foto', data: '11/2026', legenda: '...' }).
     // Galeria organizada por categoria. forma: 'v' = vertical (ocupa 2 linhas), 'w' = panorâmica (ocupa 2 colunas)
     galeria: [
-      // Lençóis Maranhenses
-      { src: 'por-do-sol-lencois', cat: 'dunas', forma: 'v', legenda: 'Pôr do sol sobre as dunas e lagoas dos Lençóis' },
-      { src: 'dunas-aereo', cat: 'dunas', forma: 'w', legenda: 'Dunas e lagoas dos Lençóis Maranhenses' },
-      { src: 'hero-lagoa', cat: 'dunas', forma: 'v', legenda: 'Lagoa e dunas dos Lençóis Maranhenses' },
-      { src: 'dunas-lagoas', cat: 'dunas', legenda: 'Lagoas entre as dunas' },
-      // Vistas aéreas
+      // Abertura da galeria: condomínio e Lençóis alternados
       { src: 'aereo-condominio', cat: 'aereas', forma: 'v', legenda: 'Vista aérea do condomínio com as casas e os Lençóis ao fundo' },
+      { src: 'por-do-sol-lencois', cat: 'dunas', forma: 'v', legenda: 'Pôr do sol sobre as dunas e lagoas dos Lençóis' },
       { src: 'aereo-lotes', cat: 'aereas', forma: 'w', legenda: 'Vista aérea dos lotes, vias internas e portaria' },
+      { src: 'dunas-lagoas', cat: 'dunas', forma: 'w', legenda: 'Dunas e lagoas dos Lençóis Maranhenses' },
+      { src: 'piscina-gazebo', cat: 'piscina', forma: 'w', legenda: 'Piscina, gazebo e bar molhado' },
+      { src: 'hero-lagoa', cat: 'dunas', forma: 'v', legenda: 'Lagoa e dunas dos Lençóis Maranhenses' },
+      // Vistas aéreas
       { src: 'implantacao-humanizada', cat: 'aereas', forma: 'v', legenda: 'Implantação humanizada — estudo conceitual' },
       { src: 'nucleo-lazer-aereo', cat: 'aereas', forma: 'w', legenda: 'Núcleo de lazer visto do alto: piscinas, deck, gazebo e mirante' },
       // Portaria e vias
@@ -226,7 +224,6 @@ window.Lumoa = window.Lumoa || {};
       // Fachadas e interiores de cada modelo ficam só na seção Casas (evita repetição).
       // Piscina
       { src: 'piscina-cascata', cat: 'piscina', legenda: 'Piscina com cascata junto ao mirante' },
-      { src: 'piscina-gazebo', cat: 'piscina', forma: 'w', legenda: 'Piscina, gazebo e bar molhado' },
       // Rooftop e mirante
       { src: 'nucleo-lazer-panorama', cat: 'rooftop', forma: 'w', legenda: 'Núcleo de lazer com o Mirante Panorâmico' },
       { src: 'nucleo-lazer-torre', cat: 'rooftop', legenda: 'Torre do mirante e área de convivência' },
@@ -263,17 +260,59 @@ window.Lumoa = window.Lumoa || {};
   ];
   const LADOS = ['Lado esquerdo', 'Centro, à esquerda', 'Centro, à direita', 'Lado direito'];
 
-  // Link do Google Earth com marcador no ponto (testado: o formato /web/search/ mostra o pino)
-  L.earthUrl = (lat, lng) => `https://earth.google.com/web/search/${lat},${lng}`;
-
-  // Ponto do lote: centro do polígono vindo do KML (data/lotes.js)
-  const loteUrl = (n) => {
-    const geo = L.lotesGeo && L.lotesGeo.geojson.features.find((f) => f.properties.numero === n);
-    if (!geo) return null;
-    const pts = geo.geometry.coordinates[0].slice(0, -1);
-    const media = (i) => (pts.reduce((s, p) => s + p[i], 0) / pts.length).toFixed(7);
-    return L.earthUrl(media(1), media(0));
+  // Links públicos (sem conta) para ver o lote ou o condomínio fora do site.
+  // Google Earth: pino na coordenada + câmera fixa (vista de cima, norte para cima, como a planta do site).
+  // `vao` é quantos metros devem caber na menor dimensão da tela; a distância da câmera sai do campo de
+  // visão vertical (35°) e da proporção da tela, para o enquadramento valer no computador e no celular.
+  // Formato /web/search/LAT,LNG/@LAT,LNG,{alt}a,{dist}d,{fov}y,{rumo}h,{incl}t,0r (conferido em 12/2026).
+  const FOV = 35, VISTA = 2 * Math.tan((FOV / 2) * Math.PI / 180);
+  L.earthUrl = (lat, lng, vao = 65) => {
+    const prop = typeof innerWidth === 'number' && innerWidth && innerHeight ? Math.min(1, innerWidth / innerHeight) : 1;
+    const d = Math.round(vao / (VISTA * prop));
+    return `https://earth.google.com/web/search/${lat},${lng}/@${lat},${lng},10a,${d}d,${FOV}y,0h,0t,0r`;
   };
+  // Google Maps público: pino na coordenada, satélite e altura da vista em metros (o Maps arredonda para o
+  // zoom mais próximo: 120 m mostra o lote com os vizinhos; 450 m, o condomínio inteiro com as ruas em volta).
+  // Com config.mapaLotesId (My Maps de uma conta do EMPREENDIMENTO), abre esse mapa, que mostra o contorno dos
+  // lotes, já no ponto pedido (z 20 no lote, 18 no condomínio).
+  L.mapsUrl = (lat, lng, m = 120) => {
+    const mid = L.config && L.config.mapaLotesId;
+    if (mid) return `https://www.google.com/maps/d/viewer?mid=${encodeURIComponent(mid)}&ll=${lat},${lng}&z=${m > 200 ? 18 : 20}`;
+    return `https://www.google.com/maps/place/${lat},${lng}/@${lat},${lng},${m}m/data=!3m1!1e3`;
+  };
+
+  // Geometria do lote a partir do KML (data/lotes.js): centro, área e frente × fundo em metros
+  const RT = 6371008.8, RAD = Math.PI / 180;
+  L.distM = (a, b) => {
+    const x = (b[0] - a[0]) * RAD * Math.cos(((a[1] + b[1]) / 2) * RAD), y = (b[1] - a[1]) * RAD;
+    return Math.hypot(x, y) * RT;
+  };
+  L.geoLote = (n) => {
+    const f = L.lotesGeo && L.lotesGeo.geojson.features.find((x) => x.properties.numero === n);
+    if (!f) return null;
+    const ring = f.geometry.coordinates[0], pts = ring.slice(0, -1);
+    const media = (i) => (pts.reduce((s, p) => s + p[i], 0) / pts.length).toFixed(7);
+    const lados = [L.distM(ring[0], ring[1]), L.distM(ring[1], ring[2])].sort((a, b) => a - b);
+    return { lat: media(1), lng: media(0), area: f.properties.area_m2, frente: lados[0], fundo: lados[1], ring };
+  };
+
+  // Enquadramento geral: centro do perímetro e um vão 25% maior que a maior distância entre seus vértices
+  L.geoCondominio = () => {
+    const c = L.config.coordenadas;
+    const lim = L.lotesGeo && L.lotesGeo.geojson.features.find((f) => f.properties.camada);
+    let diam = 160;
+    if (lim) {
+      const ring = lim.geometry.coordinates[0];
+      diam = Math.max(...ring.flatMap((a) => ring.map((b) => L.distM(a, b))));
+    }
+    const centro = (L.lotesGeo && L.lotesGeo.centro) || c;
+    return { lat: centro.lat, lng: centro.lng, vao: Math.round(diam * 1.25) };
+  };
+  L.condominioLinks = () => {
+    const g = L.geoCondominio();
+    return { earthUrl: L.earthUrl(g.lat, g.lng, g.vao), mapsUrl: L.mapsUrl(g.lat, g.lng, 450) };
+  };
+  L.fmtNum = (v) => v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
   // Lote pelo número (1 a 32). Junta os dados confirmados de L.data.lotes com a referência do catálogo.
   L.lote = (n) => {
@@ -281,6 +320,7 @@ window.Lumoa = window.Lumoa || {};
     const conf = L.data.lotes[n] || {};
     const situacao = L.data.situacoesLote[conf.situacao] ? conf.situacao : null;
     const numero = String(n).padStart(2, '0');
+    const geo = L.geoLote(n);
     return {
       n, q, r, numero,
       area: conf.area || '200',
@@ -292,12 +332,26 @@ window.Lumoa = window.Lumoa || {};
       ref: `Lote ${numero}`,
       titulo: `Lote ${numero}`,
       posicao: `${LADOS[q]} · fileira ${r + 1} de 8, do fundo do condomínio para a portaria`,
-      earthUrl: loteUrl(n),
+      geo,
+      medidas: geo ? `${L.fmtNum(geo.frente)} × ${L.fmtNum(geo.fundo)} m` : null,
+      // Vão de 3 diagonais: o lote no meio e os vizinhos em volta
+      earthUrl: geo ? L.earthUrl(geo.lat, geo.lng, Math.round(3 * Math.hypot(geo.frente, geo.fundo))) : null,
+      mapsUrl: geo ? L.mapsUrl(geo.lat, geo.lng, 120) : null,
     };
   };
 
-  // Abre o lote no Google Earth. Chamar somente a partir de um clique ou toque.
-  L.abrirNoEarth = (lote) => { if (lote.earthUrl) window.open(lote.earthUrl, '_blank', 'noopener'); };
+  // Botões para ver o lote fora do site. Tocar no lote só abre o cartão; o mapa abre apenas por estes botões.
+  // Com { satelite: true } (cartão da maquete), vem antes "Ver o contorno no satélite": a planta do próprio site
+  // em Satélite, com o quadrado do lote destacado (o Earth e o Maps públicos só mostram o pino).
+  L.botoesMapa = (lote, opts = {}) => {
+    const { h } = L.ui;
+    if (!lote.earthUrl) return null;
+    const ir = (href, txt, rotulo) => h('a', { class: 'btn btn--line btn--sm', href, target: '_blank', rel: 'noopener', 'aria-label': `${lote.titulo} no ${rotulo} (abre em nova aba)`, html: `<svg aria-hidden="true"><use href="#i-pin"/></svg>${txt}` });
+    const sat = opts.satelite && L.lotMap && L.lotesGeo
+      ? h('button', { class: 'btn btn--line btn--sm lot-geo__sat', type: 'button', 'aria-label': `Ver o contorno do ${lote.titulo} no mapa de satélite do site`, html: '<svg aria-hidden="true"><use href="#i-plan"/></svg>Ver o contorno no satélite', onclick: () => L.lotMap.showLot(lote.n) })
+      : null;
+    return h('div', { class: 'lot-geo' }, sat, ir(lote.earthUrl, 'Google Earth', 'Google Earth'), ir(lote.mapsUrl, 'Google Maps', 'Google Maps'));
+  };
 
   // Rótulo de identificação de cada imagem (perspectiva, região ou foto datada)
   L.imgTipo = (g) => {

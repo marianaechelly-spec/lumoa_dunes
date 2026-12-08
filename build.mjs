@@ -44,15 +44,27 @@ body = body.split('url(assets/img/logo-branco.png)').join(`url(${LOGO})`).replac
 const head = body.match(/^[\s\S]*?(?=<svg width="0")/)[0];
 const rest = body.slice(head.length);
 
+// Endereço público: a prévia do link (WhatsApp, redes) só funciona com o caminho completo da imagem
+const SITE = 'https://lumoadunes.com.br';
+
 const full = `<!doctype html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0c3b3c">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="${SITE}/">
 <meta property="og:title" content="Lumoa Dunes — Santo Amaro, Lençóis Maranhenses">
 <meta property="og:description" content="Onde a exclusividade encontra a natureza. 32 lotes de 200 m², lazer completo e dois projetos de casas.">
-<meta property="og:image" content="assets/img/dunas-aereo.webp">
+<meta property="og:image" content="${SITE}/assets/img/compartilhar.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="${SITE}/">
+<link rel="icon" type="image/png" sizes="48x48" href="assets/img/favicon-48.png">
+<link rel="apple-touch-icon" href="assets/img/favicon-180.png">
 ${head}</head>
 <body>
 ${rest}</body>
@@ -65,5 +77,13 @@ for (const [dir, html] of [['dist/site', full], ['dist/artifact', body]]) {
   mkdirSync(out, { recursive: true });
   writeFileSync(join(out, 'index.html'), html);
   cpSync(join(root, 'assets'), join(out, 'assets'), { recursive: true });
+  // Os KML (kml/ e mapa-google/) ficam só no computador: o site não publica nenhum arquivo de mapa.
 }
+writeFileSync(join(root, 'dist/site/robots.txt'), `User-agent: *
+Allow: /
+Sitemap: ${SITE}/sitemap.xml
+`);
+writeFileSync(join(root, 'dist/site/sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${SITE}/</loc></url></urlset>
+`);
 console.log(`ok: ${(body.length / 1024).toFixed(0)} KB de HTML, ${SCRIPTS.length} scripts, ${STYLES.length} folhas de estilo`);

@@ -21,6 +21,9 @@
     init() {
       this.view = $('#m3dView'); this.cam = $('#m3dCam'); this.world = $('#m3dWorld');
       if (!this.view) return;
+      // A planta (meio megabyte) só baixa quando a pessoa se aproxima da maquete
+      const perto = new IntersectionObserver(([en]) => { if (en.isIntersecting) { this.view.classList.add('is-near'); perto.disconnect(); } }, { rootMargin: '120% 0px' });
+      perto.observe(this.view);
       this.cam.style.width = W + 'px'; this.cam.style.height = H + 'px';
       this.build();
       this.list();
@@ -49,9 +52,9 @@
           const [a, b, c, d] = lotRect(q, r);
           const [x0, y0] = P(a, b), [x1, y1] = P(c, d);
           const info = L.lote(L.numerosLotes[q][r]);
-          const lot = h('button', { class: 'm3-lot' + (info.vendido ? ' is-sold' : ''), type: 'button', 'data-lot': info.n, style: `left:${x0}px;top:${y0}px;width:${x1 - x0}px;height:${y1 - y0}px`, 'aria-label': `${info.titulo}, ${info.area} m², ${info.situacaoTexto}. Abre a localização no Google Earth` },
+          const lot = h('button', { class: 'm3-lot' + (info.vendido ? ' is-sold' : ''), type: 'button', 'data-lot': info.n, style: `left:${x0}px;top:${y0}px;width:${x1 - x0}px;height:${y1 - y0}px`, 'aria-label': `${info.titulo}, ${info.area} m², ${info.situacaoTexto}. Mostra área, situação e os botões Google Earth e Google Maps` },
             h('span', { class: 'm3-lot__tag', html: (info.vendido ? '<svg><use href="#i-key"/></svg>' : '') + info.numero }));
-          lot.addEventListener('click', (e) => { e.stopPropagation(); if (this.dragged) return; L.abrirNoEarth(info); this.showLot(info.n); });
+          lot.addEventListener('click', (e) => { e.stopPropagation(); if (this.dragged) return; this.showLot(info.n); });
           w.append(lot);
         }
       });
@@ -82,7 +85,7 @@
         const b = h('button', { type: 'button', 'data-lot': n },
           h('b', null, lot.numero), h('span', { class: 'm3-lotname' }, `${lot.area} m²`),
           h('span', { class: 'lot-status lot-status--' + (lot.situacao || 'consulta'), html: (lot.vendido ? '<svg><use href="#i-key"/></svg>' : '') + esc(lot.situacao ? lot.situacaoTexto : 'Consultar') }));
-        b.addEventListener('click', () => { L.abrirNoEarth(lot); this.showLot(n, { fly: true }); });
+        b.addEventListener('click', () => this.showLot(n, { fly: true }));
         ol.append(h('li', { 'data-group': 'lotes', hidden: '' }, b));
       }
       $$('[data-m3d-filter]').forEach((b) => b.addEventListener('click', () => this.setFilter(b.dataset.m3dFilter)));
@@ -112,6 +115,8 @@
       const v = this.view, ptr = new Map();
       let last = null, pinch = null;
       const touch = () => { this.lastInput = performance.now(); $('#m3dHint').classList.add('gone'); };
+      // Em tela de toque não há roda do mouse: a dica fala em dois dedos
+      if (matchMedia('(pointer: coarse)').matches) $('#m3dHint').lastChild.textContent = 'Arraste para mover · use dois dedos para aproximar';
       v.addEventListener('pointerdown', (e) => { if (e.target.closest('.m3-pin')) return; ptr.set(e.pointerId, e); last = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY }; this.dragged = false; v.classList.add('grab'); this.stopTour(); });
       v.addEventListener('pointermove', (e) => {
         if (!ptr.has(e.pointerId)) return;
@@ -160,6 +165,19 @@
     fit() {
       const r = this.view.getBoundingClientRect();
       this.base = Math.min(r.width / (W * (r.width < 700 ? 1.08 : 1.6)), r.height / (H * 1.04));
+      // Com a lista de lotes/espaços ao lado (computador), a implantação não passa por baixo dela: em contêiner
+      // estreito (janela média ou página empurrada pelo painel da Luma) ela diminui e centraliza no espaço livre
+      const panel = this.panel || (this.panel = this.view.parentElement.querySelector('.maquete__panel'));
+      const lado = panel && getComputedStyle(panel).position === 'absolute' ? panel.offsetWidth : 0;
+      let left = '';
+      if (lado && r.width) {
+        const livre = r.width - lado;
+        if (r.width * 0.58 + (W * this.base) / 2 > livre + 24) {
+          this.base = Math.min(this.base, (livre - 40) / W);
+          left = Math.round(livre / 2 + 8) + 'px';
+        }
+      }
+      this.cam.style.left = left;
     },
 
     loop() {
@@ -232,10 +250,9 @@
             : h('button', { class: 'btn btn--dark btn--sm', type: 'button', onclick: () => L.contact.consultLot(lot) }, 'Consultar este lote'),
           L.leads.hasWhatsapp() && !vendido
             ? h('a', { class: 'btn btn--wa btn--sm', href: L.contact.whatsappUrl({ lote: lot }), target: '_blank', rel: 'noopener', html: '<svg><use href="#i-wa"/></svg>WhatsApp' })
-            : null,
-          lot.earthUrl
-            ? h('a', { class: 'btn btn--line btn--sm', href: lot.earthUrl, target: '_blank', rel: 'noopener', html: '<svg><use href="#i-pin"/></svg>Google Earth' })
             : null),
+        // Contorno do lote no satélite (planta do site) e, só por escolha do visitante, Google Earth ou Google Maps
+        L.botoesMapa(lot, { satelite: true }),
         h('div', { class: 'm3-card__links' },
           h('button', { type: 'button', onclick: () => this.overview() }, 'Ver todo o condomínio'),
           h('button', { type: 'button', onclick: () => L.houses && (L.houses.show('dunas'), L.ui.scrollToId('casas')) }, 'Projetos opcionais de casa'))));

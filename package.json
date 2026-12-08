@@ -6,7 +6,8 @@
   "scripts": {
     "build": "node build.mjs",
     "start": "node server/index.js",
-    "dev": "node server/index.js"
+    "dev": "node server/index.js",
+    "testar-luma": "node tools/testar-luma.mjs"
   },
   "engines": {
     "node": ">=18"

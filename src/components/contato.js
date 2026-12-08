@@ -142,13 +142,19 @@
     init() {
       const cfg = L.config;
       const link = $('#mapLink');
-      // Abre o Google Earth no centro do condomínio (config.coordenadas, calculado dos KML).
+      // Google Maps e Google Earth públicos, enquadrando o condomínio inteiro (centro e tamanho tirados dos KML).
       // Sem coordenadas, o botão pede a localização à equipe em vez de pesquisar o bairro.
       if (link) {
         if (cfg.coordenadas) {
-          link.href = L.earthUrl(cfg.coordenadas.lat, cfg.coordenadas.lng);
+          const geral = L.condominioLinks();
+          link.href = geral.mapsUrl;
           link.target = '_blank'; link.rel = 'noopener';
-          link.textContent = 'Abrir no Google Earth';
+          link.textContent = 'Ver no Google Maps';
+          link.setAttribute('aria-label', 'Ver o condomínio no Google Maps (abre em nova aba)');
+          const earth = h('a', { class: 'btn btn--line', href: geral.earthUrl, target: '_blank', rel: 'noopener', 'aria-label': 'Ver o condomínio no Google Earth (abre em nova aba)' }, 'Google Earth');
+          // A câmera do Earth depende da proporção da tela: recalcula na hora do clique (ex.: celular girado)
+          earth.addEventListener('click', () => { earth.href = L.condominioLinks().earthUrl; });
+          link.after(earth);
           $('#mapNote').textContent = 'Ponto marcado: centro do condomínio, a partir da planta georreferenciada. As orientações de acesso são enviadas pela equipe comercial.';
         } else {
           link.removeAttribute('target');

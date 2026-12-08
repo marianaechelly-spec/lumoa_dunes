@@ -6,3 +6,7 @@
 Thumbs.db
 .vercel
 .env*
+# KML gerados para uso interno (node tools/kml-para-google.mjs)
+mapa-google/
+# Relatórios gerados por  npm run testar-luma
+reports/
