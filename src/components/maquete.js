@@ -52,11 +52,19 @@
           const [a, b, c, d] = lotRect(q, r);
           const [x0, y0] = P(a, b), [x1, y1] = P(c, d);
           const info = L.lote(L.numerosLotes[q][r]);
-          const lot = h('button', { class: 'm3-lot' + (info.vendido ? ' is-sold' : ''), type: 'button', 'data-lot': info.n, style: `left:${x0}px;top:${y0}px;width:${x1 - x0}px;height:${y1 - y0}px`, 'aria-label': `${info.titulo}, ${info.area} m², ${info.situacaoTexto}. Mostra área, situação e os botões Google Earth e Google Maps` },
+          const lot = h('button', { class: 'm3-lot' + (info.vendido ? ' is-sold' : ''), type: 'button', 'data-lot': info.n, style: `left:${x0}px;top:${y0}px;width:${x1 - x0}px;height:${y1 - y0}px;--quadra:${info.quadraCor}`, 'aria-label': `${info.titulo}, ${info.quadraNome}, ${info.area} m², ${info.situacaoTexto}. Mostra área, situação e os botões Google Earth e Google Maps` },
             h('span', { class: 'm3-lot__tag', html: (info.vendido ? '<svg><use href="#i-key"/></svg>' : '') + info.numero }));
           lot.addEventListener('click', (e) => { e.stopPropagation(); if (this.dragged) return; this.showLot(info.n); });
           w.append(lot);
         }
+      });
+      // Nome de cada quadra na vertical, do lado de fora da coluna para não cobrir os números
+      L.quadras.forEach((quadra) => {
+        const [esq, dir, top, bot] = COLS[quadra.col];
+        // As duas colunas da esquerda levam o nome à esquerda (Rancharia 2 é a do meio); as da direita, à direita
+        const x = quadra.col < 2 ? esq - 2.2 : dir + 2.2;
+        const [px, py0] = P(x, top), [, py1] = P(x, bot);
+        w.append(h('span', { class: 'm3-quadra-label', 'aria-hidden': 'true', style: `left:${px}px;top:${(py0 + py1) / 2}px;--quadra:${quadra.cor}` }, quadra.curto));
       });
       // Marcadores dos espaços
       this.pins = {};
@@ -79,15 +87,20 @@
         b.addEventListener('click', () => this.select(it.id));
         ol.append(h('li', { 'data-group': it.grupo }, b));
       });
-      // Lista dos 32 lotes (acessível por teclado e no celular)
-      for (let n = 1; n <= COLS.length * ROWS; n++) {
-        const lot = L.lote(n);
-        const b = h('button', { type: 'button', 'data-lot': n },
-          h('b', null, lot.numero), h('span', { class: 'm3-lotname' }, `${lot.area} m²`),
-          h('span', { class: 'lot-status lot-status--' + (lot.situacao || 'consulta'), html: (lot.vendido ? '<svg><use href="#i-key"/></svg>' : '') + esc(lot.situacao ? lot.situacaoTexto : 'Consultar') }));
-        b.addEventListener('click', () => this.showLot(n, { fly: true }));
-        ol.append(h('li', { 'data-group': 'lotes', hidden: '' }, b));
-      }
+      // Lista dos 32 lotes separada por quadra (acessível por teclado e no celular)
+      L.quadras.forEach((quadra) => {
+        const nums = [...L.numerosLotes[quadra.col]].sort((a, b) => a - b);
+        ol.append(h('li', { 'data-group': 'lotes', class: 'm3-quadra', style: `--quadra:${quadra.cor}`, hidden: '' },
+          h('span', null, quadra.nome), h('small', null, `${nums.length} lotes`)));
+        nums.forEach((n) => {
+          const lot = L.lote(n);
+          const b = h('button', { type: 'button', 'data-lot': n },
+            h('b', null, lot.numero), h('span', { class: 'm3-lotname' }, `${lot.area} m²`),
+            h('span', { class: 'lot-status lot-status--' + (lot.situacao || 'consulta'), html: (lot.vendido ? '<svg><use href="#i-key"/></svg>' : '') + esc(lot.situacao ? lot.situacaoTexto : 'Consultar') }));
+          b.addEventListener('click', () => this.showLot(n, { fly: true }));
+          ol.append(h('li', { 'data-group': 'lotes', hidden: '' }, b));
+        });
+      });
       $$('[data-m3d-filter]').forEach((b) => b.addEventListener('click', () => this.setFilter(b.dataset.m3dFilter)));
       document.addEventListener('click', (e) => {
         const g = e.target.closest('[data-plan-go]');
@@ -241,16 +254,14 @@
         h('span', { class: 'm3-card__k' }, 'Lote residencial'),
         h('h3', null, lot.titulo),
         h('dl', { class: 'm3-lotinfo' },
+          h('div', null, h('dt', null, 'Quadra'), h('dd', null, h('span', { class: 'quadra-chip', style: `--quadra:${lot.quadraCor}` }, lot.quadraCurto))),
           h('div', null, h('dt', null, 'Posição'), h('dd', null, lot.posicao)),
           h('div', null, h('dt', null, 'Área'), h('dd', null, `${lot.area} m²${lot.areaConfirmada ? '' : ' (referência do catálogo)'}`)),
           h('div', null, h('dt', null, 'Situação'), h('dd', null, h('span', { class: 'lot-status lot-status--' + (lot.situacao || 'consulta') }, lot.situacaoTexto)))),
         h('div', { class: 'm3-card__actions' },
           vendido
             ? h('button', { class: 'btn btn--dark btn--sm', type: 'button', onclick: () => this.setFilter('lotes') }, 'Ver outros lotes')
-            : h('button', { class: 'btn btn--dark btn--sm', type: 'button', onclick: () => L.contact.consultLot(lot) }, 'Consultar este lote'),
-          L.leads.hasWhatsapp() && !vendido
-            ? h('a', { class: 'btn btn--wa btn--sm', href: L.contact.whatsappUrl({ lote: lot }), target: '_blank', rel: 'noopener', html: '<svg><use href="#i-wa"/></svg>WhatsApp' })
-            : null),
+            : h('button', { class: 'btn btn--wa btn--sm', type: 'button', onclick: () => L.contact.consultLot(lot), html: '<svg><use href="#i-wa"/></svg>Consultar no WhatsApp' })),
         // Contorno do lote no satélite (planta do site) e, só por escolha do visitante, Google Earth ou Google Maps
         L.botoesMapa(lot, { satelite: true }),
         h('div', { class: 'm3-card__links' },

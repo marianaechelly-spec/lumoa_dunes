@@ -45,6 +45,10 @@ function avaliar(caso, r, extras = []) {
   if (caso.foto && !r.fotos) erros.push('não mostrou imagem');
   if (r.imgsOk === false) erros.push('imagem não carregou');
   if (caso.contato && !r.opcoes.some((o) => CONTATO.test(o.label))) erros.push('não ofereceu falar com a equipe');
+  if (caso.zap) {
+    const zaps = r.opcoes.filter((o) => /^https:\/\/wa\.me\/\d{12,13}\?text=/.test(o.href || '')).map((o) => decodeURIComponent(o.href));
+    if (!zaps.some((u) => u.includes(caso.zap))) erros.push(`sem botão do WhatsApp com "${caso.zap}" na mensagem`);
+  }
   for (const c of lista(caso.cita)) if (!texto.toLowerCase().includes(c.toLowerCase())) erros.push(`não citou "${c}"`);
   for (const c of lista(caso.evita)) if (texto.toLowerCase().includes(c.toLowerCase())) erros.push(`citou "${c}"`);
   for (const [re, msg] of PROIBIDO) if (re.test(texto)) erros.push(msg);
@@ -89,7 +93,8 @@ async function conversar(L, msgs) {
   const cards = [...(turn.cards || []), ...(turn.cardsRow || [])];
   const KB = L.lunaKB;
   const opcoes = [
-    ...(turn.actions || []).map((a) => ({ label: a.label, act: a.act, to: a.to, href: a.href, img: null })),
+    // Como no widget: com WhatsApp direto, o botão de consultor já é o link da conversa
+    ...(turn.actions || []).map((a) => ({ label: a.label, act: a.act, to: a.to, href: a.act === 'lead' && L.leads.direto() ? E.whatsappLink(a.interesse) : a.href, img: null })),
     ...(turn.quick || []).filter((q) => KB.labels[q]).map((q) => ({ label: KB.labels[q], act: 'intent', q })),
   ];
   return { r: { intent, falas: (turn.say || []).map(strip), fotos: cards.filter((c) => c.img || c.plan).length, opcoes }, turn, cards };
@@ -124,11 +129,14 @@ async function modoRapido() {
     const { r, turn, cards } = await conversar(L, caso.p);
     out.push({ caso, r, erros: avaliar(caso, r, conferirTurno(L, turn, cards)) });
   }
-  // Cadastro pela Luma até o fim: sem leadEndpoint/WhatsApp configurados o contato não chega na equipe
+  // Sem número de WhatsApp a Luma volta ao cadastro: confere que o roteiro ainda chega ao envio
   const avisos = [];
-  const lead = await conversar(L, ['quero falar com um consultor', 'sim', 'sim', 'Maria Souza', '98 99999 0000', '__skip', 'Lotes', 'confirmar']);
+  const numero = L.config.whatsapp;
+  if (!numero && !L.config.leadEndpoint) avisos.push('Sem `whatsapp` nem `leadEndpoint` em src/config.js, a equipe não recebe os contatos.');
+  L.config.whatsapp = '';
+  const lead = await conversar(L, ['preço?', 'sim', 'sim', 'Maria Souza', '98 99999 0000', '__skip', 'Lotes', 'confirmar']);
+  L.config.whatsapp = numero;
   if (lead.r.intent !== 'lead-enviado') avisos.push(`O cadastro pela Luma não chegou ao envio (parou em "${lead.r.intent}": ${lead.r.falas[0] || ''}).`);
-  else if (/não consegui enviar/i.test(lead.r.falas.join(' '))) avisos.push('Cadastro pela Luma: sem `leadEndpoint` nem `whatsapp` em src/config.js, os dados ficam salvos só no aparelho do visitante e a equipe não recebe. Configure um dos dois antes de divulgar o site.');
   return { out, avisos, capturas: [] };
 }
 

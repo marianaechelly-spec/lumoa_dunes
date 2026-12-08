@@ -116,6 +116,7 @@
       return {
         say: [
           'O condomínio tem **apenas 32 lotes**, e **cada lote possui 200 m²**.',
+          'Eles se dividem em quatro quadras: **Ponta Verde, Rancharia 1, Rancharia 2 e Andorinha**.',
           m ? `Pela planta georreferenciada, cada lote mede **cerca de ${m.frente} m de frente por ${m.fundo} m de fundo**. As medidas oficiais constam na matrícula de cada lote.` : null,
           'A **área total é de 10.840 m²**, com **6.400 m² de área loteada**. Os lotes ficam ao longo das vias internas, com o núcleo de lazer e o rooftop com mirante.',
           'Na maquete, toque em um lote ou abra a lista **Lotes** para ver posição, área e situação, e abrir o lote no Google Earth ou no Google Maps.',
@@ -143,13 +144,42 @@
       const acts = pedeMapa ? [...geo, maq, ...cons] : pedeMaquete ? [maq, ...cons, ...geo] : [...cons, maq, ...geo];
       const abre = pedeMapa ? (sat ? `Em **Ver no satélite** você vê o contorno do **${lote.titulo}** sobre a imagem de satélite, aqui no site; no **Google Earth** e no **Google Maps** o ponto marca o centro do lote.` : `O **${lote.titulo}** no **Google Maps** e no **Google Earth** está nos botões abaixo: o ponto marca o centro do lote, pela planta georreferenciada.`)
         : pedeMaquete ? `Toque em **Ver na maquete** para ver o **${lote.titulo}** na implantação.` : null;
-      const onde = `Fica em: ${lote.posicao.replace(' · ', ', ')}. Área de **${lote.area} m²**${lote.medidas ? ` (${lote.medidas} pela planta georreferenciada; as medidas oficiais constam na matrícula)` : ''}.`;
+      const onde = `Fica na **${lote.quadraNome}** (${lote.posicao.replace(' · ', ', ').toLowerCase()}). Área de **${lote.area} m²**${lote.medidas ? ` (${lote.medidas} pela planta georreferenciada; as medidas oficiais constam na matrícula)` : ''}.`;
       return {
         say: [abre, ...(lote.vendido
           ? [`O **${lote.titulo}** já foi **vendido**: ele aparece com a chave dourada na planta.`, onde, 'Quer ver os lotes que não estão marcados como vendidos?']
           : [`O **${lote.titulo}** não está marcado como vendido na planta.`, onde, 'Quem confirma a situação atual e as condições é a equipe comercial: em **Consultar este lote** ela já recebe o número.'])].filter(Boolean),
         actions: acts,
         quick: lote.vendido ? ['disponibilidade', 'lotes'] : ['lotes', 'casa-opcional'],
+      };
+    },
+  };
+
+  // "quais são as quadras?", "lotes da Andorinha": nomes, posição e lotes de cada quadra
+  const POSICAO_QUADRA = ['à esquerda', 'no meio, à esquerda', 'no meio, à direita', 'à direita'];
+  const COR_QUADRA = { 'ponta-verde': 'verde', 'rancharia-1': 'laranja', 'rancharia-2': 'laranja', andorinha: 'azul' };
+  Q.quadras = 'Quadras dos lotes';
+  I.quadras = {
+    priority: 6,
+    kw: ['quadras', 'nome das quadras', 'quais quadras', 'qual quadra', 'em que quadra', 'quadra dos lotes', 'ponta verde', 'rancharia', 'andorinha', 'nome das ruas', 'quais ruas'],
+    r: (ctx) => {
+      const q = ctx.q || '';
+      let alvo = L.quadras.filter((x) => q.includes(` ${x.curto.toLowerCase()} `));
+      if (!alvo.length && / rancharia /.test(q)) alvo = L.quadras.filter((x) => x.id.startsWith('rancharia'));
+      const linha = (x) => {
+        const nums = [...L.numerosLotes[x.col]].sort((a, b) => a - b);
+        const livres = nums.filter((n) => !L.lote(n).vendido);
+        return `**${x.nome}** (${COR_QUADRA[x.id]}, ${POSICAO_QUADRA[x.col]}): lotes ${lista(nums)}.`
+          + (alvo.length ? (livres.length ? ` Sem marca de vendido: ${lista(livres)}.` : ' Todos aparecem como vendidos.') : '');
+      };
+      return {
+        say: [
+          alvo.length ? 'Estes são os lotes:' : 'Os 32 lotes se dividem em quatro quadras:',
+          '<ul>' + (alvo.length ? alvo : L.quadras).map((x) => `<li>${linha(x)}</li>`).join('') + '</ul>',
+          'A posição é a da maquete, com a portaria embaixo. Quem confirma a situação de cada lote é a equipe comercial.',
+        ],
+        actions: [{ label: 'Ver os lotes na maquete', act: 'lots', primary: true }, { label: 'Falar com um consultor', act: 'lead', interesse: alvo.length === 1 ? alvo[0].nome : 'Lotes' }],
+        quick: ['disponibilidade', 'lotes'],
       };
     },
   };
@@ -400,7 +430,7 @@
     kw: ['preco', 'precos', 'valor', 'valores', 'quanto custa', 'custa', 'custo', 'parcela', 'parcelas', 'valor de entrada', 'valor da entrada', 'quanto de entrada', 'dar entrada', 'dar de entrada', 'entrada facilitada', 'entrada minima', 'entrada e parcelas', 'financiamento', 'financiar', 'pagamento', 'pagar', 'condicoes', 'condicao', 'desconto', 'tabela', 'a vista', 'prestacao', 'reais', 'r$', 'orcamento', 'caro', 'barato',
       'parcelar', 'parcelado', 'parcelamento', 'financiado', 'financia', 'pix', 'cartao', 'consorcio', 'fgts', 'quanto sai', 'quanto fica', 'quanto e o lote', 'valor do lote', 'mil', 'quanto ta', 'quanto esta o lote', 'quanto esta o terreno', 'quanto vale', 'quanto cobram', 'permuta', 'permutar', 'aceita troca', 'na troca'],
     r: () => ({
-      say: [COMERCIAL, 'Posso pedir para um consultor entrar em contato com você?'],
+      say: [COMERCIAL, 'Quer falar com um consultor agora?'],
       actions: [{ label: 'Sim, quero um consultor', act: 'lead', primary: true }],
       quick: ['lotes', 'casas', 'lazer'],
     }),
@@ -481,7 +511,7 @@
     priority: 6,
     kw: ['visitar', 'visita', 'conhecer pessoalmente', 'agendar', 'agendamento', 'plantao', 'stand', 'decorado', 'ir ate', 'pessoalmente', 'ver de perto', 'ir ver', 'ir conhecer', 'conhecer o lugar', 'conhecer o terreno', 'marcar'],
     r: () => ({
-      say: ['Que ótimo que você quer conhecer o Lumoa Dunes de perto! As visitas são agendadas com a equipe comercial.', 'Posso registrar seu contato para um consultor combinar a visita com você?'],
+      say: ['Que ótimo que você quer conhecer o Lumoa Dunes de perto! As visitas são agendadas com a equipe comercial.', 'Quer combinar o dia e o horário com um consultor?'],
       actions: [{ label: 'Sim, quero agendar', act: 'lead', primary: true, interesse: 'Agendar uma visita' }],
       quick: ['localizacao', 'sobre'],
     }),
@@ -492,16 +522,13 @@
     kw: ['consultor', 'corretor', 'corretora', 'atendente', 'humano', 'pessoa', 'falar com alguem', 'vendedor', 'whatsapp', 'zap', 'telefone', 'contato', 'ligar', 'ligacao', 'equipe comercial', 'comercial', 'atendimento',
       'email', 'e mail', 'instagram', 'insta', 'redes sociais', 'como falo', 'como falar', 'falar com voces', 'fale conosco', 'numero de telefone', 'quero comprar', 'comprar', 'tenho interesse', 'interessado', 'interessada', 'me liga', 'me ligue', 'compra', 'como comprar', 'processo de compra', 'como funciona a compra', 'passo a passo'],
     r: () => {
-      const wa = L.leads.hasWhatsapp();
-      const actions = [{ label: 'Deixar meu contato', act: 'lead', primary: true }];
-      if (wa) actions.push({ label: 'Chamar no WhatsApp', act: 'whatsapp' });
-      actions.push({ label: 'Ir para o formulário', act: 'goto', to: 'contato' });
+      const direto = L.leads.direto();
       return {
         say: [
           'Com prazer! Um consultor pode apresentar valores, condições e disponibilidade atualizados.',
-          wa ? 'Você pode deixar seu contato comigo, chamar no WhatsApp ou usar o formulário.' : 'O contato é feito por aqui: eu anoto seu **nome e telefone** e um consultor retorna. Se preferir, use o formulário do site.',
+          direto ? 'O atendimento é pelo **WhatsApp**: é só tocar no botão.' : 'Eu anoto seu **nome e telefone** e um consultor retorna.',
         ],
-        actions,
+        actions: [{ label: direto ? 'Chamar no WhatsApp' : 'Deixar meu contato', act: 'lead', primary: true }, { label: 'Ver os contatos no site', act: 'goto', to: 'contato' }],
       };
     },
   };

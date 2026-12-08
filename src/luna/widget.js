@@ -31,7 +31,7 @@
     lazer: { text: 'A piscina tem **bar molhado, prainha e hidromassagem**. E o rooftop tem mirante com vista para as dunas.', opts: [['Quero saber mais', 'intent:lazer']] },
     casas: { text: 'São dois projetos: a **Casa Dunas**, térrea com rooftop, e a **Casa Estrela**, com 4 suítes. Quer que eu compare?', opts: [['Comparar as casas', 'intent:comparar']] },
     localizacao: { text: 'Santo Amaro é o portal mais autêntico dos **Lençóis Maranhenses**, com dunas imponentes e lagoas cristalinas.', opts: [['Onde fica exatamente?', 'intent:localizacao']] },
-    contato: { text: 'Se preferir, eu mesma registro seu contato para um **consultor** falar com você.', opts: [['Registrar meu contato', 'lead']] },
+    contato: { text: 'Se quiser, um **consultor** atende você pelo WhatsApp.', opts: [['Falar com um consultor', 'lead']] },
   };
 
   /* ------------------------------ Voz ------------------------------ */
@@ -528,9 +528,11 @@
     renderOptions(actions, quick) {
       const KB = L.lunaKB;
       actions.forEach((a) => {
+        // Com o WhatsApp configurado, "falar com um consultor" abre a conversa pronta num toque só
+        if (a.act === 'lead' && L.leads.direto()) a = { ...a, act: 'whatsapp', href: E().whatsappLink(a.interesse) };
         let el;
         if (a.act === 'link' || a.act === 'whatsapp') {
-          const href = a.act === 'whatsapp' ? L.leads.whatsappUrl('Olá! Vim pelo site e gostaria de saber mais sobre o Lumoa Dunes.') : a.href;
+          const href = a.href || (a.act === 'whatsapp' ? L.leads.whatsappUrl('Olá! Vim pelo site e gostaria de saber mais sobre o Lumoa Dunes.') : null);
           if (!href) return;
           el = h('a', { href, target: '_blank', rel: 'noopener', class: 'opt' + (a.primary ? ' primary' : ''), html: (a.act === 'whatsapp' ? '<svg><use href="#i-wa"/></svg>' : '') + esc(a.label) });
         } else {

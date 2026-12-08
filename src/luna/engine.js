@@ -72,6 +72,8 @@
         ctx.lote = Number(ml[1]);
         if (!['precos', 'visita', 'prazo', 'documentacao', 'taxa', 'lead'].includes(id)) return 'lote-n';
       }
+      // "onde fica a Andorinha?", "lotes da Ponta Verde": a quadra citada pelo nome
+      if (!ml && / (ponta verde|rancharia|andorinha) /.test(nt) && !['precos', 'visita', 'prazo', 'documentacao', 'taxa', 'consultor'].includes(id)) return 'quadras';
       // "lote 9" -> "e o 10?" / "13?" / "qual o tamanho?": continua no cartão do lote
       if (ctx.topic === 'lote-n') {
         const mn = nt.match(/^ (?:e )?(?:o |do |no )?(?:n |numero )?0?([1-9]|[12]\d|3[0-2]) $/);
@@ -123,7 +125,28 @@
     },
 
     /* --------------------- Fluxo de coleta de interesse --------------------- */
+    /* Mensagem pronta do WhatsApp conforme o assunto da conversa */
+    whatsappLink(interesse) {
+      const i = interesse || this.guessInterest();
+      const m = /^Lote (\d+)$/.exec(i);
+      let texto = 'Olá! Vim pelo site e gostaria de saber mais sobre o Lumoa Dunes.';
+      if (m) texto = `Olá! Tenho interesse no ${i} (${L.lote(Number(m[1])).quadraNome}) do Lumoa Dunes. Pode me passar valores, condições e a situação atual desse lote?`;
+      else if (i === 'Agendar uma visita') texto = 'Olá! Gostaria de agendar uma visita ao Lumoa Dunes. Quais dias e horários estão disponíveis?';
+      else if (i) texto = `Olá! Vim pelo site do Lumoa Dunes e quero falar sobre: ${i}.`;
+      return L.leads.whatsappUrl(texto);
+    },
+
     startLead(interesse) {
+      // Com o WhatsApp configurado, a Luma não pede dados: entrega a conversa já escrita
+      if (L.leads.direto()) {
+        const href = this.whatsappLink(interesse);
+        Object.assign(this.ctx, { flow: null, topic: 'lead', offer: null });
+        return {
+          say: ['O atendimento é pelo **WhatsApp**: toque no botão e a conversa abre com a mensagem pronta. Você confere e envia.'],
+          actions: [{ label: 'Abrir o WhatsApp', act: 'whatsapp', href, primary: true }],
+          quick: ['lotes', 'lazer', 'menu'],
+        };
+      }
       this.ctx.flow = { step: 'consent', data: { interesse: interesse || this.guessInterest() } };
       return {
         say: ['Perfeito! Para um consultor entrar em contato, vou pedir seu **nome**, **telefone** e, se quiser, seu **e-mail**.',
@@ -211,7 +234,7 @@
         return { say: [`Quase lá, **${first}**! Toque no botão abaixo para enviar sua mensagem pronta para o WhatsApp oficial da equipe comercial.`], actions: [{ label: 'Abrir WhatsApp', act: 'link', href: res.url, primary: true }], quick: ['casas', 'lazer'] };
       }
       return {
-        say: ['Não consegui enviar seus dados agora. Eles ficaram salvos neste aparelho.', 'Você pode copiar a mensagem e tentar novamente pelo formulário de contato em alguns instantes.'],
+        say: ['Não consegui enviar seus dados agora. Eles ficaram salvos neste aparelho.', 'Você pode copiar a mensagem e tentar novamente em alguns instantes.'],
         actions: [{ label: 'Copiar meus dados', act: 'copy', text: res.text }, { label: 'Ir para o contato', act: 'goto', to: 'contato' }],
       };
     },

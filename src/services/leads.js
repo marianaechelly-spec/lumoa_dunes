@@ -63,6 +63,8 @@
     whatsappUrl,
     summary,
     hasWhatsapp: () => !!onlyDigits(cfg().whatsapp),
+    // Atendimento só pelo WhatsApp (há número e não há servidor de contatos): o site não coleta dados
+    direto: () => !!onlyDigits(cfg().whatsapp) && !cfg().leadEndpoint,
 
     validate(lead, { requireEmail = true } = {}) {
       const errors = {};

@@ -138,7 +138,20 @@ export default [
   { persona: 'conversa', p: ['casa dunas', 'e a outra?'], espera: 'casa-estrela' },
   { persona: 'conversa', p: ['quero ver a planta', 'estrela'], espera: 'plantas', foto: true },
   { persona: 'conversa', p: ['lazer', 'mais detalhes'], espera: 'lazer' },
-  { persona: 'conversa', p: ['preço?', 'sim'], espera: 'lead', cita: 'LGPD' },
+  { persona: 'conversa', p: ['preço?', 'sim'], espera: 'lead', cita: 'WhatsApp', zap: 'Lumoa Dunes' },
+  // Quadras dos lotes
+  { persona: 'leigo', p: 'quais são as quadras?', espera: 'quadras', cita: ['Ponta Verde', 'Rancharia 1', 'Rancharia 2', 'Andorinha'] },
+  { persona: 'leigo', p: 'onde fica a andorinha?', espera: 'quadras', cita: 'lotes 01, 03', evita: 'Ponta Verde' },
+  { persona: 'investidor', p: 'lotes da ponta verde', espera: 'quadras', cita: 'lotes 18, 20', evita: 'Andorinha' },
+  { persona: 'investidor', p: 'rancharia', espera: 'quadras', cita: ['Rancharia 1', 'Rancharia 2'], evita: 'Andorinha' },
+  { persona: 'apressado', p: 'qual quadra é o lote 7?', espera: 'lote-n', cita: 'Quadra Andorinha' },
+  { persona: 'apressado', p: 'lote 17', espera: 'lote-n', cita: 'Quadra Rancharia 2' },
+  { persona: 'apressado', p: 'lote 2', espera: 'lote-n', cita: 'Quadra Rancharia 1' },
+  { persona: 'familia', p: 'tem quadra de beach tennis?', espera: 'amenity:beach-tennis' },
+  // Direto no WhatsApp, com o assunto já escrito
+  { persona: 'investidor', p: 'tenho interesse no lote 5', zap: 'Lote 05 (Quadra Andorinha)' },
+  { persona: 'familia', p: 'quero agendar uma visita', zap: 'agendar uma visita' },
+  { persona: 'apressado', p: 'me passa o whatsapp', espera: 'consultor', zap: 'Lumoa Dunes', contato: true },
   { persona: 'conversa', p: ['lote 9', 'quero saber mais'], espera: 'lote-n' },
 
   // ------------------------------------------- achados do testador-luma (12/2026)

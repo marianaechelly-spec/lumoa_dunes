@@ -34,12 +34,13 @@
   .maquete__list { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; overflow: visible; }
 }
 
-/* Telas estreitas: o mapa vem acima das abas; a lista sai porque as abas já mostram as contagens */
+/* Galeria em telas estreitas: o cartão do mapa vem acima, com o mapa e a lista lado a lado */
 @media (max-width: 900px) {
-  .gal { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  .gal__side { position: static; padding: 16px; }
-  .gal-map { width: min(100%, 340px); margin-inline: auto; }
-  .gal-places, .gal__all { display: none; }
+  .gal { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .gal__side { position: static; grid-template-columns: minmax(120px, 0.8fr) minmax(0, 1fr); align-items: center; gap: 10px 18px; padding: 16px; }
+  .gal__side > .eyebrow, .gal__lead { grid-column: 1 / -1; }
+  .gal-places { margin: 0; }
+  .gal__all { grid-column: 1 / -1; }
   .gtabs { scroll-margin-top: calc(var(--header-h) + 8px); }
 }
 
@@ -68,11 +69,19 @@
   .rooms { grid-template-columns: 1fr; }
   .location__list div { grid-template-columns: 96px 1fr; }
   .map__park { display: none; }
-  .gallery { grid-template-columns: 1fr; gap: 14px; }
+  /* Celular: cartões menores, ainda em 2 colunas */
+  .gallery { gap: 10px; }
+  .g-pills { top: 7px; left: 7px; }
+  .g-pill { font-size: 0.75rem; padding: 3px 8px; letter-spacing: 0; text-transform: none; }
+  .g-card__where { display: none; }
+  .g-card__body { padding: 10px 10px 12px; gap: 4px; }
+  .g-card__body strong { font-size: 0.8rem; }
+  .g-card__body small { font-size: 0.75rem; }
+  .gal__lead { display: none; }
   .form__row { grid-template-columns: 1fr; }
   .footer__top { grid-template-columns: 1fr; }
   .maquete__viewport { height: 440px; }
-  .maquete__hint { font-size: 0.75rem; letter-spacing: 0.1em; }
+  .maquete__hint { font-size: 0.75rem; letter-spacing: 0.04em; white-space: normal; width: max-content; max-width: calc(100% - 24px); text-align: center; }
   .maquete__tools .tool--txt { font-size: 0.75rem; padding: 0 10px; }
   .maquete__card { grid-template-columns: 1fr; }
   .m3-card__img { min-height: 170px; }
@@ -87,11 +96,9 @@
 }
 @media (max-width: 640px) { .btn--3d { display: none; } }
 
-/* Celular: abas da galeria em uma linha só (arrastar para o lado) e sem setas no lazer */
+/* Celular: abas da galeria encostam nas bordas da tela e sem setas no lazer */
 @media (max-width: 640px) {
-  .gtabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); }
-  .gtabs::-webkit-scrollbar { display: none; }
-  .gtab { flex: none; }
+  .gtabs { margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); column-gap: 20px; }
   #lazer .arrows { display: none; }
 }
 

@@ -30,6 +30,7 @@
       `Empreendimento: ${D.nome}. Slogan: "${D.slogan}". Localização: ${D.local.cidade} - ${D.local.uf}, bairro ${D.local.bairro}, ${D.local.regiao}.`,
       ...Object.values(D.textos),
       `Números: ${D.numeros.map((n) => `${n.rotulo} ${n.valor} ${n.unidade}`).join('; ')}.`,
+      `Quadras dos lotes: ${L.quadras.map((q) => `${q.nome} (lotes ${[...L.numerosLotes[q.col]].sort((a, b) => a - b).join(', ')})`).join('; ')}.`,
       `Espaços numerados na implantação:\n${lazer}`,
       `Casas:\n${casas}`,
       `Destaques: ${D.destaques.map((d) => d.texto).join(', ')}.`,

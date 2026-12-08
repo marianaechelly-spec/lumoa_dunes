@@ -259,6 +259,15 @@ window.Lumoa = window.Lumoa || {};
     [15, 13, 11, 9, 7, 5, 3, 1],
   ];
   const LADOS = ['Lado esquerdo', 'Centro, à esquerda', 'Centro, à direita', 'Lado direito'];
+  // Quadras, na ordem em que são listadas; cores da planta comercial. col = coluna de L.numerosLotes,
+  // da esquerda (0) para a direita (3), com a portaria embaixo: Rancharia 1 é a da direita e a 2, a da esquerda.
+  L.quadras = [
+    { id: 'ponta-verde', nome: 'Quadra Ponta Verde', curto: 'Ponta Verde', cor: '#3a9d5d', col: 0 },
+    { id: 'rancharia-1', nome: 'Quadra Rancharia 1', curto: 'Rancharia 1', cor: '#e0653f', col: 2 },
+    { id: 'rancharia-2', nome: 'Quadra Rancharia 2', curto: 'Rancharia 2', cor: '#e0653f', col: 1 },
+    { id: 'andorinha', nome: 'Quadra Andorinha', curto: 'Andorinha', cor: '#2b9bd6', col: 3 },
+  ];
+  const quadraDaColuna = (q) => L.quadras.find((x) => x.col === q);
 
   // Links públicos (sem conta) para ver o lote ou o condomínio fora do site.
   // Google Earth: pino na coordenada + câmera fixa (vista de cima, norte para cima, como a planta do site).
@@ -321,8 +330,10 @@ window.Lumoa = window.Lumoa || {};
     const situacao = L.data.situacoesLote[conf.situacao] ? conf.situacao : null;
     const numero = String(n).padStart(2, '0');
     const geo = L.geoLote(n);
+    const quadra = quadraDaColuna(q);
     return {
       n, q, r, numero,
+      quadra: quadra.id, quadraNome: quadra.nome, quadraCurto: quadra.curto, quadraCor: quadra.cor,
       area: conf.area || '200',
       areaConfirmada: !!conf.area,
       situacao,

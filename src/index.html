@@ -39,11 +39,11 @@
       <a href="#implantacao">Lotes</a>
       <a href="#localizacao">Localização</a>
       <a href="#lazer">Lazer</a>
+      <a href="#casas">Casas</a>
       <a href="#faq">Dúvidas</a>
       <a href="#contato">Contato</a>
-      <a href="#casas">Casas</a>
     </nav>
-    <button class="btn btn--line btn--sm header__cta" type="button" data-luna-open>Fale com a Luma</button>
+    <a class="btn btn--dark btn--sm header__cta" href="#" data-wa target="_blank" rel="noopener" hidden>Falar com consultor</a>
     <button class="menu-btn" id="menuBtn" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="drawer"><span></span><span></span></button>
   </div>
 </header>
@@ -53,9 +53,9 @@
   <a href="#localizacao" style="--i:3">Localização</a>
   <a href="#lazer" style="--i:4">Lazer</a>
   <a href="#galeria" style="--i:5">Galeria</a>
-  <a href="#faq" style="--i:6">Dúvidas frequentes</a>
-  <a href="#contato" style="--i:7">Contato</a>
-  <a href="#casas" style="--i:8">Projetos de casa</a>
+  <a href="#casas" style="--i:6">Projetos de casa</a>
+  <a href="#faq" style="--i:7">Dúvidas frequentes</a>
+  <a href="#contato" style="--i:8">Contato</a>
   <a class="btn btn--wa" href="#" data-wa target="_blank" rel="noopener" hidden><svg><use href="#i-wa"/></svg>Falar com um consultor</a>
   <button class="btn btn--gold" type="button" data-luna-open>Fale com a Luma</button>
 </nav>
@@ -120,7 +120,7 @@
       <p class="eyebrow" data-reveal>Lotes e maquete interativa</p>
       <h2 class="display" id="t-3d" data-reveal>Escolha o seu lote</h2>
     </div>
-    <p class="body" data-reveal>Toque em um lote para ver área e situação e, se quiser, abri-lo no Google Earth ou no Google Maps; ou abra a lista em “Lotes”. A chave dourada marca os lotes vendidos. Use “Consultar este lote” para falar com a equipe já com o lote identificado. Implantação humanizada ilustrativa (estudo conceitual); confira a planta oficial; valores e condições vigentes são informados pela equipe comercial.</p>
+    <p class="body" data-reveal>Toque em um lote para ver área, situação e mapas, ou abra a lista em “Lotes”. As cores marcam as quadras Ponta Verde, Rancharia 1, Rancharia 2 e Andorinha; a chave dourada, os lotes vendidos. Implantação ilustrativa: confira a planta oficial. Valores e condições são informados pela equipe comercial.</p>
   </div>
   <div class="wrap">
     <div class="maquete" id="maquete" data-reveal="fade">
@@ -226,90 +226,30 @@
     <div class="gal-head">
       <p class="eyebrow" data-reveal>Galeria</p>
       <h2 class="display" id="t-gal" data-reveal>Conheça antes de chegar</h2>
-      <p class="body" data-reveal>O condomínio, as casas e os Lençóis Maranhenses, organizados por assunto. Toque em uma imagem para ampliar.</p>
+      <p class="body" data-reveal>O condomínio, as casas e os Lençóis Maranhenses, separados por assunto. Toque num ponto do mapa para ver só as imagens de lá.</p>
     </div>
     <div class="gal">
       <aside class="gal__side" aria-label="Ver imagens por lugar do condomínio">
         <p class="eyebrow">Onde fica</p>
-        <p class="gal__lead">Escolha um ponto do condomínio para ver só as imagens de lá.</p>
+        <p class="gal__lead">Do acesso ao rooftop: cada ponto mostra as imagens daquele lugar.</p>
         <div class="gal-map" id="galleryMap"></div>
         <ul class="gal-places" id="galleryPlaces"></ul>
-        <button class="gal__all" type="button" id="galleryAll">Ver todas as imagens</button>
+        <button class="gal__all" type="button" id="galleryAll">Todas as imagens</button>
       </aside>
       <div class="gal__main">
         <div class="gtabs" id="galleryFilters" role="group" aria-label="Filtrar galeria"></div>
         <div class="gallery" id="gallery"></div>
         <div class="gal__foot">
           <p id="galleryCount" aria-live="polite"></p>
-          <button class="gal__more" type="button" id="galleryMore">Ver mais imagens <svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          <button class="gal__more" type="button" id="galleryMore">Ver mais imagens <span aria-hidden="true">→</span></button>
         </div>
-        <p class="gal__note">Cada imagem indica se é perspectiva ilustrativa, imagem da região ou foto real.</p>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ================= DÚVIDAS FREQUENTES ================= -->
-<!-- PENDENTE (engenharia e gestão): criar a seção "Obra e documentação" com fotos reais datadas,
-     etapas executadas, previsão atualizada e documentos verificáveis, depois de validados.
-     Ela entra entre Galeria e Dúvidas frequentes. -->
-<section class="section" id="faq" aria-labelledby="t-faq">
-  <div class="wrap faq">
-    <div>
-      <p class="eyebrow" data-reveal>Dúvidas frequentes</p>
-      <h2 class="display" id="t-faq" data-reveal>Antes de escolher o seu lote</h2>
-      <div class="faq__cta" data-reveal>
-        <a class="btn btn--wa btn--sm" href="#" data-wa target="_blank" rel="noopener" hidden><svg><use href="#i-wa"/></svg>Falar com um consultor</a>
-        <button class="btn btn--line btn--sm" type="button" data-visit>Agendar visita</button>
-      </div>
-    </div>
-    <div class="faq__list" data-reveal>
-      <details><summary>O que é vendido no Lumoa Dunes?</summary><p>Lotes de 200 m² em um condomínio fechado com 32 lotes, em Santo Amaro (MA). Os projetos de casa são opcionais.</p></details>
-      <details><summary>Preciso construir um dos projetos de casa?</summary><p>Os projetos Dunas e Estrela são opcionais. A forma de contratação, o que está incluído e os custos são apresentados pela equipe comercial.</p></details>
-      <details><summary>Quais lotes estão disponíveis?</summary><p>Na <a href="#implantacao" data-lots-go>maquete</a>, abra a lista “Lotes” ou toque em um lote para ver a posição, a área e a situação. Em “Consultar este lote”, a equipe recebe o lote escolhido e confirma a situação atual.</p></details>
-      <details><summary>Qual é o valor e quais são as condições de pagamento?</summary><p>Preço, entrada e parcelamento vigentes, com validade e condições, são informados pela equipe comercial no atendimento.</p></details>
-      <details><summary>Onde fica o condomínio?</summary><p>No bairro Olho D’Água, em Santo Amaro do Maranhão, na região dos Lençóis Maranhenses. A localização exata da entrada e as orientações de acesso são enviadas pela equipe comercial.</p></details>
-      <details><summary>Como estão a obra e a documentação?</summary><p>A equipe comercial apresenta a situação atual da obra, a previsão de entrega e a documentação do empreendimento.</p></details>
-      <details><summary>Posso visitar o local?</summary><p>Use “Agendar visita” e informe o melhor dia e horário. A equipe entra em contato para confirmar.</p></details>
-      <details><summary>Quem é o responsável pelo empreendimento?</summary><p>O Lumoa Dunes é uma realização da Fogaça Empreendimentos.</p></details>
-    </div>
-  </div>
-</section>
-
-<!-- ================= CONTATO ================= -->
-<section class="contact" id="contato" aria-labelledby="t-contato">
-  <div class="contact__img"><img src="assets/img/piscina-gazebo.webp" alt="Piscina com cascata, gazebo e bar molhado do Lumoa Dunes" loading="lazy" data-parallax="0.08"></div>
-  <div class="contact__side">
-    <div class="contact__head">
-      <p class="eyebrow" data-reveal>Contato</p>
-      <h2 class="display" id="t-contato" data-reveal>Seu próximo capítulo começa aqui.</h2>
-      <p class="body" data-reveal>Deixe seus dados e um consultor do Lumoa Dunes entrará em contato para apresentar valores, condições e disponibilidade atualizados.</p>
-    </div>
-    <form class="form" id="leadForm" novalidate data-reveal>
-      <div class="field"><label for="f-nome">Nome</label><input id="f-nome" name="nome" autocomplete="name" required placeholder="Seu nome completo"><span class="err"></span></div>
-      <div class="form__row">
-        <div class="field"><label for="f-tel">Telefone / WhatsApp</label><input id="f-tel" name="telefone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="(98) 90000-0000"><span class="err"></span></div>
-        <div class="field"><label for="f-email">E-mail</label><input id="f-email" name="email" type="email" autocomplete="email" required placeholder="voce@email.com"><span class="err"></span></div>
-      </div>
-      <div class="field"><label for="f-interesse">Interesse</label>
-        <select id="f-interesse" name="interesse">
-          <option>Conhecer o empreendimento</option><option>Lotes</option><option>Casa Dunas</option><option>Casa Estrela</option><option>Agendar uma visita</option>
-        </select>
-      </div>
-      <input type="hidden" id="f-lote" name="lote" value="">
-      <p class="lote-tag" id="loteTag" hidden>Lote escolhido: <span></span> <button type="button" class="link" data-lot-clear>remover</button></p>
-      <div class="field"><label for="f-msg">Mensagem</label><textarea id="f-msg" name="mensagem" rows="3" placeholder="Conte o que você gostaria de saber"></textarea></div>
-      <label class="consent" id="consentWrap"><input type="checkbox" id="f-consent" name="consentimento"><span>Autorizo o Lumoa Dunes a usar meus dados apenas para entrar em contato sobre o empreendimento, conforme a LGPD. <a href="#privacidade" data-privacy>Política de privacidade</a></span></label>
-      <div class="form__foot">
-        <button class="btn btn--dark" type="submit" id="formSubmit">Enviar</button>
-        <span class="form__status" id="formStatus" role="status"></span>
-      </div>
-    </form>
-    <div class="contact__direct" id="contactDirect"></div>
-  </div>
-</section>
 <!-- ================= CASAS ================= -->
-<section class="section section--sand" id="casas" aria-labelledby="t-casas">
+<section class="section" id="casas" aria-labelledby="t-casas">
   <div class="wrap section-top">
     <div>
       <p class="eyebrow" data-reveal>Projetos opcionais de casa</p>
@@ -340,6 +280,52 @@
   </div>
 </section>
 
+<!-- ================= DÚVIDAS FREQUENTES ================= -->
+<!-- PENDENTE (engenharia e gestão): criar a seção "Obra e documentação" com fotos reais datadas,
+     etapas executadas, previsão atualizada e documentos verificáveis, depois de validados.
+     Ela entra entre Galeria e Projetos de casa. -->
+<section class="section section--sand" id="faq" aria-labelledby="t-faq">
+  <div class="wrap faq">
+    <div>
+      <p class="eyebrow" data-reveal>Dúvidas frequentes</p>
+      <h2 class="display" id="t-faq" data-reveal>Antes de escolher o seu lote</h2>
+      <div class="faq__cta" data-reveal>
+        <a class="btn btn--wa btn--sm" href="#" data-wa target="_blank" rel="noopener" hidden><svg><use href="#i-wa"/></svg>Falar com um consultor</a>
+        <button class="btn btn--line btn--sm" type="button" data-visit>Agendar visita</button>
+      </div>
+    </div>
+    <div class="faq__list" data-reveal>
+      <details><summary>O que é vendido no Lumoa Dunes?</summary><p>Lotes de 200 m² em um condomínio fechado com 32 lotes, em Santo Amaro (MA). Os projetos de casa são opcionais.</p></details>
+      <details><summary>Preciso construir um dos projetos de casa?</summary><p>Os projetos Dunas e Estrela são opcionais. A forma de contratação, o que está incluído e os custos são apresentados pela equipe comercial.</p></details>
+      <details><summary>Quais lotes estão disponíveis?</summary><p>Na <a href="#implantacao" data-lots-go>maquete</a>, abra a lista “Lotes” ou toque em um lote para ver a posição, a área e a situação. Em “Consultar este lote”, a equipe recebe o lote escolhido e confirma a situação atual.</p></details>
+      <details><summary>Qual é o valor e quais são as condições de pagamento?</summary><p>Preço, entrada e parcelamento vigentes, com validade e condições, são informados pela equipe comercial no atendimento.</p></details>
+      <details><summary>Onde fica o condomínio?</summary><p>No bairro Olho D’Água, em Santo Amaro do Maranhão, na região dos Lençóis Maranhenses. A localização exata da entrada e as orientações de acesso são enviadas pela equipe comercial.</p></details>
+      <details><summary>Como estão a obra e a documentação?</summary><p>A equipe comercial apresenta a situação atual da obra, a previsão de entrega e a documentação do empreendimento.</p></details>
+      <details><summary>Posso visitar o local?</summary><p>Use “Agendar visita”: o WhatsApp abre com o pedido pronto. Informe o melhor dia e horário e a equipe confirma na conversa.</p></details>
+      <details><summary>Quem é o responsável pelo empreendimento?</summary><p>O Lumoa Dunes é uma realização da Fogaça Empreendimentos.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CONTATO ================= -->
+<section class="section section--deep cta" id="contato" aria-labelledby="t-contato">
+  <div class="wrap cta__in">
+    <p class="eyebrow" data-reveal>Contato</p>
+    <h2 class="display" id="t-contato" data-reveal>Seu próximo capítulo<br>começa aqui</h2>
+    <p class="body" data-reveal>Valores, condições, lotes disponíveis e visitas: um consultor do Lumoa Dunes atende você direto pelo WhatsApp.</p>
+    <dl class="cta__facts" data-reveal>
+      <div><dt>WhatsApp</dt><dd><a href="#" data-wa target="_blank" rel="noopener">(98) 98730-6526</a></dd></div>
+      <div><dt>Ligar</dt><dd><a href="tel:+5598987306526">(98) 98730-6526</a></dd></div>
+      <div><dt>Visitas</dt><dd>Agendadas pelo WhatsApp</dd></div>
+    </dl>
+    <div class="cta__actions" data-reveal>
+      <a class="btn btn--wa" href="#" data-wa target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>Falar com um consultor</a>
+      <button class="btn btn--glass" type="button" data-visit>Agendar visita</button>
+    </div>
+    <button class="link cta__luna" type="button" data-luna-open>Prefere tirar dúvidas antes? Fale com a Luma, a assistente do site.</button>
+  </div>
+</section>
+
 </main>
 
 <footer class="footer">
@@ -348,10 +334,15 @@
       <div><span class="logo" role="img" aria-label="Lumoa Dunes"></span><p class="footer__tag">Exclusividade, Natureza e Valorização em um só destino</p></div>
       <nav aria-label="Rodapé">
         <a href="#empreendimento">Empreendimento</a><a href="#implantacao">Lotes</a><a href="#localizacao">Localização</a>
-        <a href="#lazer">Lazer</a><a href="#galeria">Galeria</a><a href="#faq">Dúvidas</a><a href="#contato">Contato</a><a href="#casas">Casas</a>
+        <a href="#lazer">Lazer</a><a href="#galeria">Galeria</a><a href="#casas">Casas</a><a href="#faq">Dúvidas</a><a href="#contato">Contato</a>
         <a href="#privacidade" data-privacy>Política de privacidade</a>
       </nav>
       <div class="footer__info">
+        <p class="footer__h">Contato</p>
+        <ul class="footer__contact">
+          <li><span>WhatsApp</span><a href="#" data-wa target="_blank" rel="noopener">(98) 98730-6526</a></li>
+          <li><span>Ligar</span><a href="tel:+5598987306526">(98) 98730-6526</a></li>
+        </ul>
         <p>Bairro Olho D’Água<br>Santo Amaro — MA · Lençóis Maranhenses</p>
         <button type="button" class="link" data-luna-open>Fale com a Luma</button>
         <button type="button" class="link" id="teamPanelBtn" hidden>Painel da equipe · interessados</button>
@@ -383,7 +374,7 @@
 <div class="panel" id="teamPanel" aria-hidden="true">
   <div class="panel__box" role="dialog" aria-modal="true" aria-labelledby="t-panel">
     <div class="panel__head"><h3 id="t-panel">Interessados</h3><button class="tool" type="button" id="teamPanelClose" aria-label="Fechar painel"><svg><use href="#i-close"/></svg></button></div>
-    <p class="body">Contatos enviados pelo formulário e pela Luma. Visível somente para a equipe.</p>
+    <p class="body">Contatos registrados pelo site. Visível somente para a equipe.</p>
     <div id="teamPanelList" class="panel__list"></div>
   </div>
 </div>
@@ -396,9 +387,9 @@
     <div class="panel__head"><h3 id="t-privacy">Política de privacidade</h3><button class="tool" type="button" id="privacyClose" aria-label="Fechar"><svg><use href="#i-close"/></svg></button></div>
     <div class="privacy__body">
       <p><strong>Quem trata os dados.</strong> Lumoa Dunes, empreendimento da Fogaça Empreendimentos.</p>
-      <p><strong>Quais dados.</strong> Nome, telefone, e-mail, interesse, lote escolhido e a mensagem que você enviar pelo formulário ou pela assistente Luma.</p>
-      <p><strong>Para quê.</strong> Somente para a equipe comercial entrar em contato sobre o empreendimento, com a sua autorização. Os dados não são vendidos nem usados para outras finalidades.</p>
-      <p><strong>Onde ficam.</strong> São enviados à equipe comercial. Se o envio falhar, uma cópia fica salva apenas neste navegador até você tentar de novo. As perguntas feitas à Luma que fogem do roteiro podem ser processadas por um serviço de inteligência artificial contratado para gerar a resposta.</p>
+      <p><strong>Quais dados.</strong> O contato é feito pelo WhatsApp: o site e a assistente Luma abrem a conversa com uma mensagem pronta (por exemplo, o lote escolhido) e você decide se envia. Seu nome e número chegam à equipe pelo próprio WhatsApp, que segue a política de privacidade dele.</p>
+      <p><strong>Para quê.</strong> Somente para a equipe comercial responder sobre o empreendimento. Os dados não são vendidos nem usados para outras finalidades.</p>
+      <p><strong>Onde ficam.</strong> O site não cria cadastro: a conversa fica no WhatsApp da equipe comercial, e neste navegador ficam apenas preferências, como a voz da Luma. As perguntas feitas à Luma que fogem do roteiro podem ser processadas por um serviço de inteligência artificial contratado para gerar a resposta.</p>
       <p><strong>Seus direitos (LGPD).</strong> Você pode pedir acesso, correção ou exclusão dos seus dados e retirar a autorização a qualquer momento pelos canais da seção Contato.</p>
     </div>
   </div>

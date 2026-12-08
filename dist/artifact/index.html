@@ -358,51 +358,64 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .map figcaption { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 30px 16px 10px; font-size: 0.75rem; color: rgba(251,248,242,0.8); background: linear-gradient(transparent, rgba(8,42,43,0.85)); }
 
 /* ================= GALERIA ================= */
-.gal-head { display: grid; gap: 18px; max-width: 46ch; margin-bottom: clamp(32px, 4vw, 52px); }
-.gal { display: grid; grid-template-columns: clamp(272px, 23vw, 320px) minmax(0, 1fr); gap: 32px; align-items: start; }
-/* Painel lateral: implantação com pontos e lista de lugares */
-.gal__side { display: grid; gap: 14px; background: var(--shell); border: 1px solid var(--line); padding: 20px; }
-/* O painel só acompanha a rolagem quando cabe inteiro na tela */
-@media (min-height: 920px) { .gal__side { position: sticky; top: calc(var(--header-h) + 16px); } }
-.gal__lead { margin: 0; font-size: 0.82rem; line-height: 1.55; color: var(--muted); }
-.gal-map { position: relative; width: 100%; aspect-ratio: 2 / 3; }
+/* Formato catálogo: título à esquerda, cartão lateral com mapa e lugares, abas finas e cartões em 2 colunas */
+.gal-head { display: grid; gap: 16px; max-width: 52ch; margin-bottom: clamp(32px, 4vw, 52px); }
+.gal { display: grid; grid-template-columns: clamp(260px, 22vw, 300px) minmax(0, 1fr); gap: clamp(28px, 3vw, 48px); align-items: start; }
+
+/* Cartão lateral: implantação com pontos e lista de lugares */
+.gal__side { display: grid; gap: 14px; background: var(--white); border: 1px solid var(--line); padding: 22px 20px; }
+@media (min-height: 860px) { .gal__side { position: sticky; top: calc(var(--header-h) + 20px); } }
+.gal__lead { margin: 0; font-size: 0.8rem; line-height: 1.55; color: var(--muted); }
+.gal-map { position: relative; width: 100%; aspect-ratio: 2 / 3; background: var(--sand-2); }
 .gal-map img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .gal-pin { position: absolute; width: 32px; height: 32px; margin: -16px 0 0 -16px; padding: 0; border: 0; background: none; cursor: pointer; }
 .gal-pin::after { content: ""; position: absolute; left: 8px; top: 8px; width: 16px; height: 16px; border-radius: 50%; background: var(--gold); border: 2px solid var(--shell); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); transition: transform 0.3s var(--ease), background-color 0.3s; }
-.gal-pin:hover::after, .gal-pin.is-on::after { transform: scale(1.4); background: var(--teal-deep); }
-.gal-places { list-style: none; margin: 0; padding: 0; }
+.gal-pin:hover::after, .gal-pin:focus-visible::after, .gal-pin.is-on::after { transform: scale(1.35); background: var(--teal-deep); }
+.gal-pin__label { position: absolute; left: 50%; bottom: calc(100% - 2px); transform: translateX(-50%); padding: 3px 8px; border-radius: 99px; background: var(--teal-deep); color: var(--shell); font-size: 0.75rem; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+.gal-pin:hover .gal-pin__label, .gal-pin:focus-visible .gal-pin__label, .gal-pin.is-on .gal-pin__label { opacity: 1; }
+.gal-places { list-style: none; margin: 4px 0 0; padding: 0; }
 .gal-places li { position: relative; }
-.gal-places li:not(:last-child)::after { content: ""; position: absolute; left: 4px; top: calc(50% + 6px); height: calc(100% - 12px); width: 1px; background: var(--line); }
-.gal-place { width: 100%; display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 0.85rem; text-align: left; cursor: pointer; }
-.gal-place::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; border: 1px solid var(--gold-ink); }
-.gal-place b { margin-left: auto; min-width: 24px; padding: 1px 6px; border-radius: 99px; background: var(--sand); font-size: 0.75rem; font-weight: 500; text-align: center; }
+.gal-places li:not(:last-child)::after { content: ""; position: absolute; left: 4px; top: calc(50% + 6px); height: calc(100% - 12px); width: 1px; background: var(--line-strong); }
+.gal-place { width: 100%; display: flex; align-items: center; gap: 12px; min-height: 38px; padding: 0; border: 0; background: none; color: var(--ink-2); font: inherit; font-size: 0.82rem; text-align: left; cursor: pointer; }
+.gal-place::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; border: 1px solid var(--gold-ink); background: var(--white); transition: background-color 0.25s; }
+.gal-place b { margin-left: auto; min-width: 26px; padding: 2px 7px; border-radius: 99px; background: var(--sand); font-size: 0.75rem; font-weight: 500; text-align: center; color: var(--ink-2); }
 .gal-place:hover span, .gal-place.is-on span { color: var(--teal-deep); font-weight: 600; }
 .gal-place.is-on::before { background: var(--gold-ink); }
-.gal__all, .gal__more { border: 0; background: none; padding: 0; min-height: 40px; font: inherit; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--teal-deep); cursor: pointer; }
-.gal__all { border-top: 1px solid var(--line); padding-top: 8px; text-align: left; }
-/* Abas com contagem */
-.gtabs { display: flex; flex-wrap: wrap; column-gap: 13px; margin-bottom: 22px; border-bottom: 1px solid var(--line); }
-.gtab { border: 0; border-bottom: 2px solid transparent; background: none; padding: 0; min-height: 44px; margin-bottom: -1px; font: inherit; font-size: 0.75rem; letter-spacing: 0.02em; text-transform: uppercase; white-space: nowrap; color: var(--muted); cursor: pointer; }
-.gtab sup { margin-left: 5px; font-size: 0.65rem; color: var(--gold-ink); }
+.gal__all, .gal__more { border: 0; background: none; padding: 0; min-height: 40px; font: inherit; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--teal-deep); cursor: pointer; }
+.gal__all { border-top: 1px solid var(--line); padding-top: 10px; text-align: left; }
+.gal__all:hover, .gal__more:hover { color: var(--gold-ink); }
+
+/* Abas finas com contagem */
+.gtabs { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; column-gap: clamp(14px, 1.5vw, 24px); margin-bottom: 22px; }
+.gtabs::-webkit-scrollbar { display: none; }
+@media (min-width: 901px) { .gtabs { flex-wrap: wrap; } }
+.gtab { flex: none; border: 0; border-bottom: 1px solid transparent; background: none; padding: 0; min-height: 40px; font: inherit; font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; color: var(--muted); cursor: pointer; transition: color 0.25s, border-color 0.25s; }
+.gtab sup { margin-left: 4px; font-size: 0.75rem; color: var(--gold-ink); }
 .gtab:hover { color: var(--teal-deep); }
-.gtab.is-on { color: var(--teal-deep); font-weight: 600; border-bottom-color: var(--gold-ink); }
-/* Cartões */
+.gtab.is-on { color: var(--teal); border-bottom-color: var(--teal); }
+
+/* Cartões: foto com etiquetas, título e categoria em faixa branca */
 .gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
-@media (min-width: 1200px) { .gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.g-card { display: flex; flex-direction: column; padding: 0; border: 1px solid var(--line); background: var(--shell); color: var(--ink); font: inherit; text-align: left; cursor: zoom-in; animation: fade-in 0.6s var(--ease) both; }
-.g-card__media { position: relative; display: block; overflow: hidden; aspect-ratio: 3 / 2; background: var(--sand-2); }
-.g-card__media img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 1.6s var(--ease); }
-.g-card:hover img { transform: scale(1.05); }
-.g-card__body { display: grid; gap: 4px; padding: 14px 16px 16px; }
-.g-card__body strong { font-family: var(--font-display); font-size: 1.05rem; font-weight: 400; line-height: 1.3; color: var(--teal-deep); }
+.g-card { display: flex; flex-direction: column; padding: 0; border: 0; background: var(--white); color: var(--ink); font: inherit; text-align: left; cursor: zoom-in; box-shadow: 0 1px 2px rgba(29, 42, 41, 0.06); transition: box-shadow 0.35s var(--ease), transform 0.35s var(--ease); animation: fade-in 0.6s var(--ease) both; }
+.g-card:hover { box-shadow: 0 14px 34px rgba(8, 42, 43, 0.14); transform: translateY(-2px); }
+.g-card__media { position: relative; display: block; overflow: hidden; aspect-ratio: 4 / 3; background: var(--sand-2); }
+.g-card__media img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 1.4s var(--ease); }
+.g-card:hover .g-card__media img { transform: scale(1.04); }
+.g-card__media::after { content: ""; position: absolute; inset: 65% 0 0; background: linear-gradient(transparent, rgba(8, 42, 43, 0.55)); pointer-events: none; }
+.g-pills { position: absolute; top: 10px; left: 10px; z-index: 2; display: flex; gap: 6px; pointer-events: none; }
+.g-pill { font-style: normal; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; padding: 5px 10px; border-radius: 99px; color: var(--shell); background: rgba(8, 42, 43, 0.82); }
+.g-pill--regiao { background: rgba(133, 99, 47, 0.92); }
+.g-pill--foto { background: var(--shell); color: var(--ok); }
+.g-card__where { position: absolute; left: 10px; bottom: 9px; z-index: 2; font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(251, 248, 242, 0.92); }
+.g-card__body { display: grid; gap: 6px; padding: 14px 14px 16px; }
+.g-card__body strong { font-size: 0.92rem; font-weight: 500; line-height: 1.35; color: var(--ink); }
 .g-card__body small { font-size: 0.75rem; color: var(--muted); }
-.gal__foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 24px; margin-top: 22px; padding-top: 10px; border-top: 1px solid var(--line); }
-.gal__foot p { margin: 0; font-size: 0.85rem; color: var(--muted); }
-.gal__foot p b { color: var(--ink); }
-.gal__more { display: inline-flex; align-items: center; gap: 10px; margin-left: auto; }
+
+.gal__foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 24px; margin-top: 26px; padding-top: 12px; border-top: 1px solid var(--line-strong); }
+.gal__foot p { margin: 0; font-size: 0.75rem; color: var(--muted); }
+.gal__foot p b { margin-right: 4px; color: var(--ink); }
+.gal__more { margin-left: auto; }
 .gal__more[hidden] { display: none; }
-.gal__more svg { width: 18px; height: 18px; }
-.gal__note { margin: 6px 0 0; font-size: 0.75rem; color: var(--muted); }
 
 .lightbox { position: fixed; inset: 0; z-index: 450; background: rgba(6, 22, 23, 0.97); display: grid; grid-template-rows: auto 1fr auto; color: var(--shell); opacity: 0; visibility: hidden; transition: opacity 0.45s var(--ease), visibility 0.45s; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
 .lightbox.is-open { opacity: 1; visibility: visible; }
@@ -486,10 +499,6 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 /* Acesso verificado */
 .location__access { margin-top: 18px; }
 
-/* Etiqueta de identificação das imagens da galeria (sempre visível) */
-.g-tag { position: absolute; top: 10px; left: 10px; z-index: 2; font-style: normal; font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--shell); background: rgba(8,42,43,0.72); padding: 4px 8px; pointer-events: none; }
-.g-tag--foto { background: rgba(43,122,82,0.9); }
-
 /* Dúvidas frequentes */
 .faq { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(32px, 6vw, 96px); align-items: start; }
 .faq__cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
@@ -567,8 +576,43 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   .map__sat span { font-size: 0.75rem; letter-spacing: 0.1em; }
   .map.is-sat { min-height: 78vh; }
   .lotmap__panel { left: 12px; right: 12px; top: auto; bottom: 22px; width: auto; }
-  .lotmap.has-panel .lotmap__reset { display: none; }
+  .lotmap.has-panel .lotmap__reset, .lotmap.has-panel .leaflet-control-scale { display: none; }
 }
+/* Legenda das quadras no mapa dos lotes */
+.lotmap__legend { position: absolute; right: 10px; bottom: 10px; z-index: 800; display: grid; gap: 5px; margin: 0; padding: 9px 12px; list-style: none; background: rgba(251, 248, 242, 0.94); border: 1px solid var(--line); font-size: 0.75rem; color: var(--ink); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15); }
+.lotmap__legend li { display: flex; align-items: center; gap: 8px; }
+.lotmap__legend li::before { content: ""; width: 18px; height: 11px; background: var(--quadra); }
+.lotmap__legend li.is-key::before { display: none; }
+.lotmap__legend svg { width: 18px; height: 18px; }
+.lotmap.has-panel .lotmap__legend { display: none; }
+@media (max-width: 640px) { .lotmap__legend { font-size: 0.75rem; padding: 6px 9px; gap: 3px; } }
+/* ================= CONTATO ================= */
+/* Faixa centralizada, como no catálogo de referência: título, texto, dados de contato em linha e o botão */
+.cta__in { display: grid; justify-items: center; gap: 20px; text-align: center; }
+.cta .display { font-size: clamp(2rem, 1.2rem + 2.6vw, 3.4rem); line-height: 1.12; }
+.cta .body { max-width: 52ch; }
+.cta__facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(100%, 760px); margin: 18px 0 6px; border-block: 1px solid var(--line-light); }
+.cta__facts div { display: grid; gap: 6px; padding: 20px 16px; }
+.cta__facts div + div { border-left: 1px solid var(--line-light); }
+.cta__facts dt { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold-soft); }
+.cta__facts dd { margin: 0; font-size: 1.05rem; color: var(--shell); }
+.cta__facts a { color: inherit; text-decoration: none; border-bottom: 1px solid transparent; transition: border-color 0.25s; }
+.cta__facts a:hover { border-bottom-color: var(--gold-soft); }
+.cta__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 6px; }
+.cta__luna { font-size: 0.85rem; color: rgba(251, 248, 242, 0.75); }
+@media (max-width: 640px) {
+  .cta__facts { grid-template-columns: 1fr; }
+  .cta__facts div + div { border-left: 0; border-top: 1px solid var(--line-light); }
+  .cta__actions { width: 100%; }
+  .cta__actions .btn { width: 100%; justify-content: center; }
+}
+/* Rodapé: coluna de contato */
+.footer__h { margin: 0; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--shell); }
+.footer__contact { display: grid; gap: 8px; margin: 0; padding: 0 0 12px; list-style: none; border-bottom: 1px solid var(--line-light); }
+.footer__contact li { display: flex; gap: 10px; }
+.footer__contact span { min-width: 72px; color: rgba(251, 248, 242, 0.55); }
+.footer__contact a { color: var(--shell); text-decoration: none; }
+.footer__contact a:hover { color: var(--gold-soft); }
 
 /* styles/maquete.css */
 /* ================= MAQUETE (implantação humanizada) ================= */
@@ -663,6 +707,16 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .maquete__filters { flex-wrap: wrap; gap: 10px 18px; }
 .maquete__filters button[data-m3d-filter="lotes"] { color: var(--gold-soft); }
 .maquete__filters button[data-m3d-filter="lotes"].is-on { color: var(--shell); }
+
+/* Quadras (cores da planta comercial): lotes tingidos e nome de cada quadra */
+.m3-lot { background: color-mix(in srgb, var(--quadra, transparent) 34%, transparent); box-shadow: inset 0 0 0 1px rgba(251, 248, 242, 0.35); }
+.m3-lot:hover { background: color-mix(in srgb, var(--quadra, #d6bd92) 55%, transparent); }
+.m3-quadra-label { position: absolute; z-index: 2; transform: translate(-50%, -50%) rotate(-90deg) scale(var(--inv)); font-size: 12px; font-weight: 700; line-height: 1.3; letter-spacing: 0.03em; white-space: nowrap; padding: 1px 8px; border-radius: 99px; color: #fff; background: color-mix(in srgb, var(--quadra) 68%, #000); border: 1px solid rgba(255, 255, 255, 0.65); pointer-events: none; }
+.m3-quadra { display: flex; align-items: baseline; gap: 10px; padding: 16px 0 6px; border-bottom: 2px solid var(--quadra); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--shell); }
+.m3-quadra::before { content: ""; align-self: center; width: 10px; height: 10px; border-radius: 2px; background: var(--quadra); }
+.m3-quadra small { margin-left: auto; white-space: nowrap; font-weight: 400; letter-spacing: 0.02em; text-transform: none; color: rgba(251, 248, 242, 0.6); }
+.quadra-chip { display: inline-flex; align-items: center; gap: 7px; }
+.quadra-chip::before { content: ""; width: 10px; height: 10px; border-radius: 2px; background: var(--quadra); }
 
 /* styles/luna.css */
 /* ================= LUMA — apresentadora ================= */
@@ -924,12 +978,13 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   .maquete__list { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; overflow: visible; }
 }
 
-/* Telas estreitas: o mapa vem acima das abas; a lista sai porque as abas já mostram as contagens */
+/* Galeria em telas estreitas: o cartão do mapa vem acima, com o mapa e a lista lado a lado */
 @media (max-width: 900px) {
-  .gal { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  .gal__side { position: static; padding: 16px; }
-  .gal-map { width: min(100%, 340px); margin-inline: auto; }
-  .gal-places, .gal__all { display: none; }
+  .gal { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .gal__side { position: static; grid-template-columns: minmax(120px, 0.8fr) minmax(0, 1fr); align-items: center; gap: 10px 18px; padding: 16px; }
+  .gal__side > .eyebrow, .gal__lead { grid-column: 1 / -1; }
+  .gal-places { margin: 0; }
+  .gal__all { grid-column: 1 / -1; }
   .gtabs { scroll-margin-top: calc(var(--header-h) + 8px); }
 }
 
@@ -958,11 +1013,19 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   .rooms { grid-template-columns: 1fr; }
   .location__list div { grid-template-columns: 96px 1fr; }
   .map__park { display: none; }
-  .gallery { grid-template-columns: 1fr; gap: 14px; }
+  /* Celular: cartões menores, ainda em 2 colunas */
+  .gallery { gap: 10px; }
+  .g-pills { top: 7px; left: 7px; }
+  .g-pill { font-size: 0.75rem; padding: 3px 8px; letter-spacing: 0; text-transform: none; }
+  .g-card__where { display: none; }
+  .g-card__body { padding: 10px 10px 12px; gap: 4px; }
+  .g-card__body strong { font-size: 0.8rem; }
+  .g-card__body small { font-size: 0.75rem; }
+  .gal__lead { display: none; }
   .form__row { grid-template-columns: 1fr; }
   .footer__top { grid-template-columns: 1fr; }
   .maquete__viewport { height: 440px; }
-  .maquete__hint { font-size: 0.75rem; letter-spacing: 0.1em; }
+  .maquete__hint { font-size: 0.75rem; letter-spacing: 0.04em; white-space: normal; width: max-content; max-width: calc(100% - 24px); text-align: center; }
   .maquete__tools .tool--txt { font-size: 0.75rem; padding: 0 10px; }
   .maquete__card { grid-template-columns: 1fr; }
   .m3-card__img { min-height: 170px; }
@@ -977,11 +1040,9 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 }
 @media (max-width: 640px) { .btn--3d { display: none; } }
 
-/* Celular: abas da galeria em uma linha só (arrastar para o lado) e sem setas no lazer */
+/* Celular: abas da galeria encostam nas bordas da tela e sem setas no lazer */
 @media (max-width: 640px) {
-  .gtabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); }
-  .gtabs::-webkit-scrollbar { display: none; }
-  .gtab { flex: none; }
+  .gtabs { margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); column-gap: 20px; }
   #lazer .arrows { display: none; }
 }
 
@@ -1045,11 +1106,11 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
       <a href="#implantacao">Lotes</a>
       <a href="#localizacao">Localização</a>
       <a href="#lazer">Lazer</a>
+      <a href="#casas">Casas</a>
       <a href="#faq">Dúvidas</a>
       <a href="#contato">Contato</a>
-      <a href="#casas">Casas</a>
     </nav>
-    <button class="btn btn--line btn--sm header__cta" type="button" data-luna-open>Fale com a Luma</button>
+    <a class="btn btn--dark btn--sm header__cta" href="#" data-wa target="_blank" rel="noopener" hidden>Falar com consultor</a>
     <button class="menu-btn" id="menuBtn" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="drawer"><span></span><span></span></button>
   </div>
 </header>
@@ -1059,9 +1120,9 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   <a href="#localizacao" style="--i:3">Localização</a>
   <a href="#lazer" style="--i:4">Lazer</a>
   <a href="#galeria" style="--i:5">Galeria</a>
-  <a href="#faq" style="--i:6">Dúvidas frequentes</a>
-  <a href="#contato" style="--i:7">Contato</a>
-  <a href="#casas" style="--i:8">Projetos de casa</a>
+  <a href="#casas" style="--i:6">Projetos de casa</a>
+  <a href="#faq" style="--i:7">Dúvidas frequentes</a>
+  <a href="#contato" style="--i:8">Contato</a>
   <a class="btn btn--wa" href="#" data-wa target="_blank" rel="noopener" hidden><svg><use href="#i-wa"/></svg>Falar com um consultor</a>
   <button class="btn btn--gold" type="button" data-luna-open>Fale com a Luma</button>
 </nav>
@@ -1126,7 +1187,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
       <p class="eyebrow" data-reveal>Lotes e maquete interativa</p>
       <h2 class="display" id="t-3d" data-reveal>Escolha o seu lote</h2>
     </div>
-    <p class="body" data-reveal>Toque em um lote para ver área e situação e, se quiser, abri-lo no Google Earth ou no Google Maps; ou abra a lista em “Lotes”. A chave dourada marca os lotes vendidos. Use “Consultar este lote” para falar com a equipe já com o lote identificado. Implantação humanizada ilustrativa (estudo conceitual); confira a planta oficial; valores e condições vigentes são informados pela equipe comercial.</p>
+    <p class="body" data-reveal>Toque em um lote para ver área, situação e mapas, ou abra a lista em “Lotes”. As cores marcam as quadras Ponta Verde, Rancharia 1, Rancharia 2 e Andorinha; a chave dourada, os lotes vendidos. Implantação ilustrativa: confira a planta oficial. Valores e condições são informados pela equipe comercial.</p>
   </div>
   <div class="wrap">
     <div class="maquete" id="maquete" data-reveal="fade">
@@ -1232,90 +1293,30 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
     <div class="gal-head">
       <p class="eyebrow" data-reveal>Galeria</p>
       <h2 class="display" id="t-gal" data-reveal>Conheça antes de chegar</h2>
-      <p class="body" data-reveal>O condomínio, as casas e os Lençóis Maranhenses, organizados por assunto. Toque em uma imagem para ampliar.</p>
+      <p class="body" data-reveal>O condomínio, as casas e os Lençóis Maranhenses, separados por assunto. Toque num ponto do mapa para ver só as imagens de lá.</p>
     </div>
     <div class="gal">
       <aside class="gal__side" aria-label="Ver imagens por lugar do condomínio">
         <p class="eyebrow">Onde fica</p>
-        <p class="gal__lead">Escolha um ponto do condomínio para ver só as imagens de lá.</p>
+        <p class="gal__lead">Do acesso ao rooftop: cada ponto mostra as imagens daquele lugar.</p>
         <div class="gal-map" id="galleryMap"></div>
         <ul class="gal-places" id="galleryPlaces"></ul>
-        <button class="gal__all" type="button" id="galleryAll">Ver todas as imagens</button>
+        <button class="gal__all" type="button" id="galleryAll">Todas as imagens</button>
       </aside>
       <div class="gal__main">
         <div class="gtabs" id="galleryFilters" role="group" aria-label="Filtrar galeria"></div>
         <div class="gallery" id="gallery"></div>
         <div class="gal__foot">
           <p id="galleryCount" aria-live="polite"></p>
-          <button class="gal__more" type="button" id="galleryMore">Ver mais imagens <svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          <button class="gal__more" type="button" id="galleryMore">Ver mais imagens <span aria-hidden="true">→</span></button>
         </div>
-        <p class="gal__note">Cada imagem indica se é perspectiva ilustrativa, imagem da região ou foto real.</p>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ================= DÚVIDAS FREQUENTES ================= -->
-<!-- PENDENTE (engenharia e gestão): criar a seção "Obra e documentação" com fotos reais datadas,
-     etapas executadas, previsão atualizada e documentos verificáveis, depois de validados.
-     Ela entra entre Galeria e Dúvidas frequentes. -->
-<section class="section" id="faq" aria-labelledby="t-faq">
-  <div class="wrap faq">
-    <div>
-      <p class="eyebrow" data-reveal>Dúvidas frequentes</p>
-      <h2 class="display" id="t-faq" data-reveal>Antes de escolher o seu lote</h2>
-      <div class="faq__cta" data-reveal>
-        <a class="btn btn--wa btn--sm" href="#" data-wa target="_blank" rel="noopener" hidden><svg><use href="#i-wa"/></svg>Falar com um consultor</a>
-        <button class="btn btn--line btn--sm" type="button" data-visit>Agendar visita</button>
-      </div>
-    </div>
-    <div class="faq__list" data-reveal>
-      <details><summary>O que é vendido no Lumoa Dunes?</summary><p>Lotes de 200 m² em um condomínio fechado com 32 lotes, em Santo Amaro (MA). Os projetos de casa são opcionais.</p></details>
-      <details><summary>Preciso construir um dos projetos de casa?</summary><p>Os projetos Dunas e Estrela são opcionais. A forma de contratação, o que está incluído e os custos são apresentados pela equipe comercial.</p></details>
-      <details><summary>Quais lotes estão disponíveis?</summary><p>Na <a href="#implantacao" data-lots-go>maquete</a>, abra a lista “Lotes” ou toque em um lote para ver a posição, a área e a situação. Em “Consultar este lote”, a equipe recebe o lote escolhido e confirma a situação atual.</p></details>
-      <details><summary>Qual é o valor e quais são as condições de pagamento?</summary><p>Preço, entrada e parcelamento vigentes, com validade e condições, são informados pela equipe comercial no atendimento.</p></details>
-      <details><summary>Onde fica o condomínio?</summary><p>No bairro Olho D’Água, em Santo Amaro do Maranhão, na região dos Lençóis Maranhenses. A localização exata da entrada e as orientações de acesso são enviadas pela equipe comercial.</p></details>
-      <details><summary>Como estão a obra e a documentação?</summary><p>A equipe comercial apresenta a situação atual da obra, a previsão de entrega e a documentação do empreendimento.</p></details>
-      <details><summary>Posso visitar o local?</summary><p>Use “Agendar visita” e informe o melhor dia e horário. A equipe entra em contato para confirmar.</p></details>
-      <details><summary>Quem é o responsável pelo empreendimento?</summary><p>O Lumoa Dunes é uma realização da Fogaça Empreendimentos.</p></details>
-    </div>
-  </div>
-</section>
-
-<!-- ================= CONTATO ================= -->
-<section class="contact" id="contato" aria-labelledby="t-contato">
-  <div class="contact__img"><img src="assets/img/piscina-gazebo.webp" alt="Piscina com cascata, gazebo e bar molhado do Lumoa Dunes" loading="lazy" data-parallax="0.08"></div>
-  <div class="contact__side">
-    <div class="contact__head">
-      <p class="eyebrow" data-reveal>Contato</p>
-      <h2 class="display" id="t-contato" data-reveal>Seu próximo capítulo começa aqui.</h2>
-      <p class="body" data-reveal>Deixe seus dados e um consultor do Lumoa Dunes entrará em contato para apresentar valores, condições e disponibilidade atualizados.</p>
-    </div>
-    <form class="form" id="leadForm" novalidate data-reveal>
-      <div class="field"><label for="f-nome">Nome</label><input id="f-nome" name="nome" autocomplete="name" required placeholder="Seu nome completo"><span class="err"></span></div>
-      <div class="form__row">
-        <div class="field"><label for="f-tel">Telefone / WhatsApp</label><input id="f-tel" name="telefone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="(98) 90000-0000"><span class="err"></span></div>
-        <div class="field"><label for="f-email">E-mail</label><input id="f-email" name="email" type="email" autocomplete="email" required placeholder="voce@email.com"><span class="err"></span></div>
-      </div>
-      <div class="field"><label for="f-interesse">Interesse</label>
-        <select id="f-interesse" name="interesse">
-          <option>Conhecer o empreendimento</option><option>Lotes</option><option>Casa Dunas</option><option>Casa Estrela</option><option>Agendar uma visita</option>
-        </select>
-      </div>
-      <input type="hidden" id="f-lote" name="lote" value="">
-      <p class="lote-tag" id="loteTag" hidden>Lote escolhido: <span></span> <button type="button" class="link" data-lot-clear>remover</button></p>
-      <div class="field"><label for="f-msg">Mensagem</label><textarea id="f-msg" name="mensagem" rows="3" placeholder="Conte o que você gostaria de saber"></textarea></div>
-      <label class="consent" id="consentWrap"><input type="checkbox" id="f-consent" name="consentimento"><span>Autorizo o Lumoa Dunes a usar meus dados apenas para entrar em contato sobre o empreendimento, conforme a LGPD. <a href="#privacidade" data-privacy>Política de privacidade</a></span></label>
-      <div class="form__foot">
-        <button class="btn btn--dark" type="submit" id="formSubmit">Enviar</button>
-        <span class="form__status" id="formStatus" role="status"></span>
-      </div>
-    </form>
-    <div class="contact__direct" id="contactDirect"></div>
-  </div>
-</section>
 <!-- ================= CASAS ================= -->
-<section class="section section--sand" id="casas" aria-labelledby="t-casas">
+<section class="section" id="casas" aria-labelledby="t-casas">
   <div class="wrap section-top">
     <div>
       <p class="eyebrow" data-reveal>Projetos opcionais de casa</p>
@@ -1346,6 +1347,52 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   </div>
 </section>
 
+<!-- ================= DÚVIDAS FREQUENTES ================= -->
+<!-- PENDENTE (engenharia e gestão): criar a seção "Obra e documentação" com fotos reais datadas,
+     etapas executadas, previsão atualizada e documentos verificáveis, depois de validados.
+     Ela entra entre Galeria e Projetos de casa. -->
+<section class="section section--sand" id="faq" aria-labelledby="t-faq">
+  <div class="wrap faq">
+    <div>
+      <p class="eyebrow" data-reveal>Dúvidas frequentes</p>
+      <h2 class="display" id="t-faq" data-reveal>Antes de escolher o seu lote</h2>
+      <div class="faq__cta" data-reveal>
+        <a class="btn btn--wa btn--sm" href="#" data-wa target="_blank" rel="noopener" hidden><svg><use href="#i-wa"/></svg>Falar com um consultor</a>
+        <button class="btn btn--line btn--sm" type="button" data-visit>Agendar visita</button>
+      </div>
+    </div>
+    <div class="faq__list" data-reveal>
+      <details><summary>O que é vendido no Lumoa Dunes?</summary><p>Lotes de 200 m² em um condomínio fechado com 32 lotes, em Santo Amaro (MA). Os projetos de casa são opcionais.</p></details>
+      <details><summary>Preciso construir um dos projetos de casa?</summary><p>Os projetos Dunas e Estrela são opcionais. A forma de contratação, o que está incluído e os custos são apresentados pela equipe comercial.</p></details>
+      <details><summary>Quais lotes estão disponíveis?</summary><p>Na <a href="#implantacao" data-lots-go>maquete</a>, abra a lista “Lotes” ou toque em um lote para ver a posição, a área e a situação. Em “Consultar este lote”, a equipe recebe o lote escolhido e confirma a situação atual.</p></details>
+      <details><summary>Qual é o valor e quais são as condições de pagamento?</summary><p>Preço, entrada e parcelamento vigentes, com validade e condições, são informados pela equipe comercial no atendimento.</p></details>
+      <details><summary>Onde fica o condomínio?</summary><p>No bairro Olho D’Água, em Santo Amaro do Maranhão, na região dos Lençóis Maranhenses. A localização exata da entrada e as orientações de acesso são enviadas pela equipe comercial.</p></details>
+      <details><summary>Como estão a obra e a documentação?</summary><p>A equipe comercial apresenta a situação atual da obra, a previsão de entrega e a documentação do empreendimento.</p></details>
+      <details><summary>Posso visitar o local?</summary><p>Use “Agendar visita”: o WhatsApp abre com o pedido pronto. Informe o melhor dia e horário e a equipe confirma na conversa.</p></details>
+      <details><summary>Quem é o responsável pelo empreendimento?</summary><p>O Lumoa Dunes é uma realização da Fogaça Empreendimentos.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CONTATO ================= -->
+<section class="section section--deep cta" id="contato" aria-labelledby="t-contato">
+  <div class="wrap cta__in">
+    <p class="eyebrow" data-reveal>Contato</p>
+    <h2 class="display" id="t-contato" data-reveal>Seu próximo capítulo<br>começa aqui</h2>
+    <p class="body" data-reveal>Valores, condições, lotes disponíveis e visitas: um consultor do Lumoa Dunes atende você direto pelo WhatsApp.</p>
+    <dl class="cta__facts" data-reveal>
+      <div><dt>WhatsApp</dt><dd><a href="#" data-wa target="_blank" rel="noopener">(98) 98730-6526</a></dd></div>
+      <div><dt>Ligar</dt><dd><a href="tel:+5598987306526">(98) 98730-6526</a></dd></div>
+      <div><dt>Visitas</dt><dd>Agendadas pelo WhatsApp</dd></div>
+    </dl>
+    <div class="cta__actions" data-reveal>
+      <a class="btn btn--wa" href="#" data-wa target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>Falar com um consultor</a>
+      <button class="btn btn--glass" type="button" data-visit>Agendar visita</button>
+    </div>
+    <button class="link cta__luna" type="button" data-luna-open>Prefere tirar dúvidas antes? Fale com a Luma, a assistente do site.</button>
+  </div>
+</section>
+
 </main>
 
 <footer class="footer">
@@ -1354,10 +1401,15 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
       <div><span class="logo" role="img" aria-label="Lumoa Dunes"></span><p class="footer__tag">Exclusividade, Natureza e Valorização em um só destino</p></div>
       <nav aria-label="Rodapé">
         <a href="#empreendimento">Empreendimento</a><a href="#implantacao">Lotes</a><a href="#localizacao">Localização</a>
-        <a href="#lazer">Lazer</a><a href="#galeria">Galeria</a><a href="#faq">Dúvidas</a><a href="#contato">Contato</a><a href="#casas">Casas</a>
+        <a href="#lazer">Lazer</a><a href="#galeria">Galeria</a><a href="#casas">Casas</a><a href="#faq">Dúvidas</a><a href="#contato">Contato</a>
         <a href="#privacidade" data-privacy>Política de privacidade</a>
       </nav>
       <div class="footer__info">
+        <p class="footer__h">Contato</p>
+        <ul class="footer__contact">
+          <li><span>WhatsApp</span><a href="#" data-wa target="_blank" rel="noopener">(98) 98730-6526</a></li>
+          <li><span>Ligar</span><a href="tel:+5598987306526">(98) 98730-6526</a></li>
+        </ul>
         <p>Bairro Olho D’Água<br>Santo Amaro — MA · Lençóis Maranhenses</p>
         <button type="button" class="link" data-luna-open>Fale com a Luma</button>
         <button type="button" class="link" id="teamPanelBtn" hidden>Painel da equipe · interessados</button>
@@ -1389,7 +1441,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 <div class="panel" id="teamPanel" aria-hidden="true">
   <div class="panel__box" role="dialog" aria-modal="true" aria-labelledby="t-panel">
     <div class="panel__head"><h3 id="t-panel">Interessados</h3><button class="tool" type="button" id="teamPanelClose" aria-label="Fechar painel"><svg><use href="#i-close"/></svg></button></div>
-    <p class="body">Contatos enviados pelo formulário e pela Luma. Visível somente para a equipe.</p>
+    <p class="body">Contatos registrados pelo site. Visível somente para a equipe.</p>
     <div id="teamPanelList" class="panel__list"></div>
   </div>
 </div>
@@ -1402,9 +1454,9 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
     <div class="panel__head"><h3 id="t-privacy">Política de privacidade</h3><button class="tool" type="button" id="privacyClose" aria-label="Fechar"><svg><use href="#i-close"/></svg></button></div>
     <div class="privacy__body">
       <p><strong>Quem trata os dados.</strong> Lumoa Dunes, empreendimento da Fogaça Empreendimentos.</p>
-      <p><strong>Quais dados.</strong> Nome, telefone, e-mail, interesse, lote escolhido e a mensagem que você enviar pelo formulário ou pela assistente Luma.</p>
-      <p><strong>Para quê.</strong> Somente para a equipe comercial entrar em contato sobre o empreendimento, com a sua autorização. Os dados não são vendidos nem usados para outras finalidades.</p>
-      <p><strong>Onde ficam.</strong> São enviados à equipe comercial. Se o envio falhar, uma cópia fica salva apenas neste navegador até você tentar de novo. As perguntas feitas à Luma que fogem do roteiro podem ser processadas por um serviço de inteligência artificial contratado para gerar a resposta.</p>
+      <p><strong>Quais dados.</strong> O contato é feito pelo WhatsApp: o site e a assistente Luma abrem a conversa com uma mensagem pronta (por exemplo, o lote escolhido) e você decide se envia. Seu nome e número chegam à equipe pelo próprio WhatsApp, que segue a política de privacidade dele.</p>
+      <p><strong>Para quê.</strong> Somente para a equipe comercial responder sobre o empreendimento. Os dados não são vendidos nem usados para outras finalidades.</p>
+      <p><strong>Onde ficam.</strong> O site não cria cadastro: a conversa fica no WhatsApp da equipe comercial, e neste navegador ficam apenas preferências, como a voz da Luma. As perguntas feitas à Luma que fogem do roteiro podem ser processadas por um serviço de inteligência artificial contratado para gerar a resposta.</p>
       <p><strong>Seus direitos (LGPD).</strong> Você pode pedir acesso, correção ou exclusão dos seus dados e retirar a autorização a qualquer momento pelos canais da seção Contato.</p>
     </div>
   </div>
@@ -1423,8 +1475,8 @@ window.Lumoa = window.Lumoa || {};
 window.Lumoa.config = {
   // Número oficial do WhatsApp comercial, só dígitos com DDI e DDD.
   // Ex.: '5598999999999'. Vazio = botões de WhatsApp ficam ocultos e o
-  // atendimento segue pelo formulário e pela Luma.
-  whatsapp: '',
+  // atendimento segue pela Luma.
+  whatsapp: '5598987306526', // (98) 98730-6526
 
   // Endpoint que recebe os interessados (POST JSON). Ex.: '/api/leads'
   // (ver server/leads-endpoint.js) ou um serviço de formulários.
@@ -1718,6 +1770,15 @@ window.Lumoa = window.Lumoa || {};
     [15, 13, 11, 9, 7, 5, 3, 1],
   ];
   const LADOS = ['Lado esquerdo', 'Centro, à esquerda', 'Centro, à direita', 'Lado direito'];
+  // Quadras, na ordem em que são listadas; cores da planta comercial. col = coluna de L.numerosLotes,
+  // da esquerda (0) para a direita (3), com a portaria embaixo: Rancharia 1 é a da direita e a 2, a da esquerda.
+  L.quadras = [
+    { id: 'ponta-verde', nome: 'Quadra Ponta Verde', curto: 'Ponta Verde', cor: '#3a9d5d', col: 0 },
+    { id: 'rancharia-1', nome: 'Quadra Rancharia 1', curto: 'Rancharia 1', cor: '#e0653f', col: 2 },
+    { id: 'rancharia-2', nome: 'Quadra Rancharia 2', curto: 'Rancharia 2', cor: '#e0653f', col: 1 },
+    { id: 'andorinha', nome: 'Quadra Andorinha', curto: 'Andorinha', cor: '#2b9bd6', col: 3 },
+  ];
+  const quadraDaColuna = (q) => L.quadras.find((x) => x.col === q);
 
   // Links públicos (sem conta) para ver o lote ou o condomínio fora do site.
   // Google Earth: pino na coordenada + câmera fixa (vista de cima, norte para cima, como a planta do site).
@@ -1780,8 +1841,10 @@ window.Lumoa = window.Lumoa || {};
     const situacao = L.data.situacoesLote[conf.situacao] ? conf.situacao : null;
     const numero = String(n).padStart(2, '0');
     const geo = L.geoLote(n);
+    const quadra = quadraDaColuna(q);
     return {
       n, q, r, numero,
+      quadra: quadra.id, quadraNome: quadra.nome, quadraCurto: quadra.curto, quadraCor: quadra.cor,
       area: conf.area || '200',
       areaConfirmada: !!conf.area,
       situacao,
@@ -1965,6 +2028,8 @@ window.Lumoa.lotesGeo = {
     whatsappUrl,
     summary,
     hasWhatsapp: () => !!onlyDigits(cfg().whatsapp),
+    // Atendimento só pelo WhatsApp (há número e não há servidor de contatos): o site não coleta dados
+    direto: () => !!onlyDigits(cfg().whatsapp) && !cfg().leadEndpoint,
 
     validate(lead, { requireEmail = true } = {}) {
       const errors = {};
@@ -2056,6 +2121,7 @@ window.Lumoa.lotesGeo = {
       `Empreendimento: ${D.nome}. Slogan: "${D.slogan}". Localização: ${D.local.cidade} - ${D.local.uf}, bairro ${D.local.bairro}, ${D.local.regiao}.`,
       ...Object.values(D.textos),
       `Números: ${D.numeros.map((n) => `${n.rotulo} ${n.valor} ${n.unidade}`).join('; ')}.`,
+      `Quadras dos lotes: ${L.quadras.map((q) => `${q.nome} (lotes ${[...L.numerosLotes[q.col]].sort((a, b) => a - b).join(', ')})`).join('; ')}.`,
       `Espaços numerados na implantação:\n${lazer}`,
       `Casas:\n${casas}`,
       `Destaques: ${D.destaques.map((d) => d.texto).join(', ')}.`,
@@ -2262,6 +2328,7 @@ ${knowledge()}`;
       return {
         say: [
           'O condomínio tem **apenas 32 lotes**, e **cada lote possui 200 m²**.',
+          'Eles se dividem em quatro quadras: **Ponta Verde, Rancharia 1, Rancharia 2 e Andorinha**.',
           m ? `Pela planta georreferenciada, cada lote mede **cerca de ${m.frente} m de frente por ${m.fundo} m de fundo**. As medidas oficiais constam na matrícula de cada lote.` : null,
           'A **área total é de 10.840 m²**, com **6.400 m² de área loteada**. Os lotes ficam ao longo das vias internas, com o núcleo de lazer e o rooftop com mirante.',
           'Na maquete, toque em um lote ou abra a lista **Lotes** para ver posição, área e situação, e abrir o lote no Google Earth ou no Google Maps.',
@@ -2289,13 +2356,42 @@ ${knowledge()}`;
       const acts = pedeMapa ? [...geo, maq, ...cons] : pedeMaquete ? [maq, ...cons, ...geo] : [...cons, maq, ...geo];
       const abre = pedeMapa ? (sat ? `Em **Ver no satélite** você vê o contorno do **${lote.titulo}** sobre a imagem de satélite, aqui no site; no **Google Earth** e no **Google Maps** o ponto marca o centro do lote.` : `O **${lote.titulo}** no **Google Maps** e no **Google Earth** está nos botões abaixo: o ponto marca o centro do lote, pela planta georreferenciada.`)
         : pedeMaquete ? `Toque em **Ver na maquete** para ver o **${lote.titulo}** na implantação.` : null;
-      const onde = `Fica em: ${lote.posicao.replace(' · ', ', ')}. Área de **${lote.area} m²**${lote.medidas ? ` (${lote.medidas} pela planta georreferenciada; as medidas oficiais constam na matrícula)` : ''}.`;
+      const onde = `Fica na **${lote.quadraNome}** (${lote.posicao.replace(' · ', ', ').toLowerCase()}). Área de **${lote.area} m²**${lote.medidas ? ` (${lote.medidas} pela planta georreferenciada; as medidas oficiais constam na matrícula)` : ''}.`;
       return {
         say: [abre, ...(lote.vendido
           ? [`O **${lote.titulo}** já foi **vendido**: ele aparece com a chave dourada na planta.`, onde, 'Quer ver os lotes que não estão marcados como vendidos?']
           : [`O **${lote.titulo}** não está marcado como vendido na planta.`, onde, 'Quem confirma a situação atual e as condições é a equipe comercial: em **Consultar este lote** ela já recebe o número.'])].filter(Boolean),
         actions: acts,
         quick: lote.vendido ? ['disponibilidade', 'lotes'] : ['lotes', 'casa-opcional'],
+      };
+    },
+  };
+
+  // "quais são as quadras?", "lotes da Andorinha": nomes, posição e lotes de cada quadra
+  const POSICAO_QUADRA = ['à esquerda', 'no meio, à esquerda', 'no meio, à direita', 'à direita'];
+  const COR_QUADRA = { 'ponta-verde': 'verde', 'rancharia-1': 'laranja', 'rancharia-2': 'laranja', andorinha: 'azul' };
+  Q.quadras = 'Quadras dos lotes';
+  I.quadras = {
+    priority: 6,
+    kw: ['quadras', 'nome das quadras', 'quais quadras', 'qual quadra', 'em que quadra', 'quadra dos lotes', 'ponta verde', 'rancharia', 'andorinha', 'nome das ruas', 'quais ruas'],
+    r: (ctx) => {
+      const q = ctx.q || '';
+      let alvo = L.quadras.filter((x) => q.includes(` ${x.curto.toLowerCase()} `));
+      if (!alvo.length && / rancharia /.test(q)) alvo = L.quadras.filter((x) => x.id.startsWith('rancharia'));
+      const linha = (x) => {
+        const nums = [...L.numerosLotes[x.col]].sort((a, b) => a - b);
+        const livres = nums.filter((n) => !L.lote(n).vendido);
+        return `**${x.nome}** (${COR_QUADRA[x.id]}, ${POSICAO_QUADRA[x.col]}): lotes ${lista(nums)}.`
+          + (alvo.length ? (livres.length ? ` Sem marca de vendido: ${lista(livres)}.` : ' Todos aparecem como vendidos.') : '');
+      };
+      return {
+        say: [
+          alvo.length ? 'Estes são os lotes:' : 'Os 32 lotes se dividem em quatro quadras:',
+          '<ul>' + (alvo.length ? alvo : L.quadras).map((x) => `<li>${linha(x)}</li>`).join('') + '</ul>',
+          'A posição é a da maquete, com a portaria embaixo. Quem confirma a situação de cada lote é a equipe comercial.',
+        ],
+        actions: [{ label: 'Ver os lotes na maquete', act: 'lots', primary: true }, { label: 'Falar com um consultor', act: 'lead', interesse: alvo.length === 1 ? alvo[0].nome : 'Lotes' }],
+        quick: ['disponibilidade', 'lotes'],
       };
     },
   };
@@ -2546,7 +2642,7 @@ ${knowledge()}`;
     kw: ['preco', 'precos', 'valor', 'valores', 'quanto custa', 'custa', 'custo', 'parcela', 'parcelas', 'valor de entrada', 'valor da entrada', 'quanto de entrada', 'dar entrada', 'dar de entrada', 'entrada facilitada', 'entrada minima', 'entrada e parcelas', 'financiamento', 'financiar', 'pagamento', 'pagar', 'condicoes', 'condicao', 'desconto', 'tabela', 'a vista', 'prestacao', 'reais', 'r$', 'orcamento', 'caro', 'barato',
       'parcelar', 'parcelado', 'parcelamento', 'financiado', 'financia', 'pix', 'cartao', 'consorcio', 'fgts', 'quanto sai', 'quanto fica', 'quanto e o lote', 'valor do lote', 'mil', 'quanto ta', 'quanto esta o lote', 'quanto esta o terreno', 'quanto vale', 'quanto cobram', 'permuta', 'permutar', 'aceita troca', 'na troca'],
     r: () => ({
-      say: [COMERCIAL, 'Posso pedir para um consultor entrar em contato com você?'],
+      say: [COMERCIAL, 'Quer falar com um consultor agora?'],
       actions: [{ label: 'Sim, quero um consultor', act: 'lead', primary: true }],
       quick: ['lotes', 'casas', 'lazer'],
     }),
@@ -2627,7 +2723,7 @@ ${knowledge()}`;
     priority: 6,
     kw: ['visitar', 'visita', 'conhecer pessoalmente', 'agendar', 'agendamento', 'plantao', 'stand', 'decorado', 'ir ate', 'pessoalmente', 'ver de perto', 'ir ver', 'ir conhecer', 'conhecer o lugar', 'conhecer o terreno', 'marcar'],
     r: () => ({
-      say: ['Que ótimo que você quer conhecer o Lumoa Dunes de perto! As visitas são agendadas com a equipe comercial.', 'Posso registrar seu contato para um consultor combinar a visita com você?'],
+      say: ['Que ótimo que você quer conhecer o Lumoa Dunes de perto! As visitas são agendadas com a equipe comercial.', 'Quer combinar o dia e o horário com um consultor?'],
       actions: [{ label: 'Sim, quero agendar', act: 'lead', primary: true, interesse: 'Agendar uma visita' }],
       quick: ['localizacao', 'sobre'],
     }),
@@ -2638,16 +2734,13 @@ ${knowledge()}`;
     kw: ['consultor', 'corretor', 'corretora', 'atendente', 'humano', 'pessoa', 'falar com alguem', 'vendedor', 'whatsapp', 'zap', 'telefone', 'contato', 'ligar', 'ligacao', 'equipe comercial', 'comercial', 'atendimento',
       'email', 'e mail', 'instagram', 'insta', 'redes sociais', 'como falo', 'como falar', 'falar com voces', 'fale conosco', 'numero de telefone', 'quero comprar', 'comprar', 'tenho interesse', 'interessado', 'interessada', 'me liga', 'me ligue', 'compra', 'como comprar', 'processo de compra', 'como funciona a compra', 'passo a passo'],
     r: () => {
-      const wa = L.leads.hasWhatsapp();
-      const actions = [{ label: 'Deixar meu contato', act: 'lead', primary: true }];
-      if (wa) actions.push({ label: 'Chamar no WhatsApp', act: 'whatsapp' });
-      actions.push({ label: 'Ir para o formulário', act: 'goto', to: 'contato' });
+      const direto = L.leads.direto();
       return {
         say: [
           'Com prazer! Um consultor pode apresentar valores, condições e disponibilidade atualizados.',
-          wa ? 'Você pode deixar seu contato comigo, chamar no WhatsApp ou usar o formulário.' : 'O contato é feito por aqui: eu anoto seu **nome e telefone** e um consultor retorna. Se preferir, use o formulário do site.',
+          direto ? 'O atendimento é pelo **WhatsApp**: é só tocar no botão.' : 'Eu anoto seu **nome e telefone** e um consultor retorna.',
         ],
-        actions,
+        actions: [{ label: direto ? 'Chamar no WhatsApp' : 'Deixar meu contato', act: 'lead', primary: true }, { label: 'Ver os contatos no site', act: 'goto', to: 'contato' }],
       };
     },
   };
@@ -2789,6 +2882,8 @@ ${knowledge()}`;
         ctx.lote = Number(ml[1]);
         if (!['precos', 'visita', 'prazo', 'documentacao', 'taxa', 'lead'].includes(id)) return 'lote-n';
       }
+      // "onde fica a Andorinha?", "lotes da Ponta Verde": a quadra citada pelo nome
+      if (!ml && / (ponta verde|rancharia|andorinha) /.test(nt) && !['precos', 'visita', 'prazo', 'documentacao', 'taxa', 'consultor'].includes(id)) return 'quadras';
       // "lote 9" -> "e o 10?" / "13?" / "qual o tamanho?": continua no cartão do lote
       if (ctx.topic === 'lote-n') {
         const mn = nt.match(/^ (?:e )?(?:o |do |no )?(?:n |numero )?0?([1-9]|[12]\d|3[0-2]) $/);
@@ -2840,7 +2935,28 @@ ${knowledge()}`;
     },
 
     /* --------------------- Fluxo de coleta de interesse --------------------- */
+    /* Mensagem pronta do WhatsApp conforme o assunto da conversa */
+    whatsappLink(interesse) {
+      const i = interesse || this.guessInterest();
+      const m = /^Lote (\d+)$/.exec(i);
+      let texto = 'Olá! Vim pelo site e gostaria de saber mais sobre o Lumoa Dunes.';
+      if (m) texto = `Olá! Tenho interesse no ${i} (${L.lote(Number(m[1])).quadraNome}) do Lumoa Dunes. Pode me passar valores, condições e a situação atual desse lote?`;
+      else if (i === 'Agendar uma visita') texto = 'Olá! Gostaria de agendar uma visita ao Lumoa Dunes. Quais dias e horários estão disponíveis?';
+      else if (i) texto = `Olá! Vim pelo site do Lumoa Dunes e quero falar sobre: ${i}.`;
+      return L.leads.whatsappUrl(texto);
+    },
+
     startLead(interesse) {
+      // Com o WhatsApp configurado, a Luma não pede dados: entrega a conversa já escrita
+      if (L.leads.direto()) {
+        const href = this.whatsappLink(interesse);
+        Object.assign(this.ctx, { flow: null, topic: 'lead', offer: null });
+        return {
+          say: ['O atendimento é pelo **WhatsApp**: toque no botão e a conversa abre com a mensagem pronta. Você confere e envia.'],
+          actions: [{ label: 'Abrir o WhatsApp', act: 'whatsapp', href, primary: true }],
+          quick: ['lotes', 'lazer', 'menu'],
+        };
+      }
       this.ctx.flow = { step: 'consent', data: { interesse: interesse || this.guessInterest() } };
       return {
         say: ['Perfeito! Para um consultor entrar em contato, vou pedir seu **nome**, **telefone** e, se quiser, seu **e-mail**.',
@@ -2928,7 +3044,7 @@ ${knowledge()}`;
         return { say: [`Quase lá, **${first}**! Toque no botão abaixo para enviar sua mensagem pronta para o WhatsApp oficial da equipe comercial.`], actions: [{ label: 'Abrir WhatsApp', act: 'link', href: res.url, primary: true }], quick: ['casas', 'lazer'] };
       }
       return {
-        say: ['Não consegui enviar seus dados agora. Eles ficaram salvos neste aparelho.', 'Você pode copiar a mensagem e tentar novamente pelo formulário de contato em alguns instantes.'],
+        say: ['Não consegui enviar seus dados agora. Eles ficaram salvos neste aparelho.', 'Você pode copiar a mensagem e tentar novamente em alguns instantes.'],
         actions: [{ label: 'Copiar meus dados', act: 'copy', text: res.text }, { label: 'Ir para o contato', act: 'goto', to: 'contato' }],
       };
     },
@@ -2973,7 +3089,7 @@ ${knowledge()}`;
     lazer: { text: 'A piscina tem **bar molhado, prainha e hidromassagem**. E o rooftop tem mirante com vista para as dunas.', opts: [['Quero saber mais', 'intent:lazer']] },
     casas: { text: 'São dois projetos: a **Casa Dunas**, térrea com rooftop, e a **Casa Estrela**, com 4 suítes. Quer que eu compare?', opts: [['Comparar as casas', 'intent:comparar']] },
     localizacao: { text: 'Santo Amaro é o portal mais autêntico dos **Lençóis Maranhenses**, com dunas imponentes e lagoas cristalinas.', opts: [['Onde fica exatamente?', 'intent:localizacao']] },
-    contato: { text: 'Se preferir, eu mesma registro seu contato para um **consultor** falar com você.', opts: [['Registrar meu contato', 'lead']] },
+    contato: { text: 'Se quiser, um **consultor** atende você pelo WhatsApp.', opts: [['Falar com um consultor', 'lead']] },
   };
 
   /* ------------------------------ Voz ------------------------------ */
@@ -3470,9 +3586,11 @@ ${knowledge()}`;
     renderOptions(actions, quick) {
       const KB = L.lunaKB;
       actions.forEach((a) => {
+        // Com o WhatsApp configurado, "falar com um consultor" abre a conversa pronta num toque só
+        if (a.act === 'lead' && L.leads.direto()) a = { ...a, act: 'whatsapp', href: E().whatsappLink(a.interesse) };
         let el;
         if (a.act === 'link' || a.act === 'whatsapp') {
-          const href = a.act === 'whatsapp' ? L.leads.whatsappUrl('Olá! Vim pelo site e gostaria de saber mais sobre o Lumoa Dunes.') : a.href;
+          const href = a.href || (a.act === 'whatsapp' ? L.leads.whatsappUrl('Olá! Vim pelo site e gostaria de saber mais sobre o Lumoa Dunes.') : null);
           if (!href) return;
           el = h('a', { href, target: '_blank', rel: 'noopener', class: 'opt' + (a.primary ? ' primary' : ''), html: (a.act === 'whatsapp' ? '<svg><use href="#i-wa"/></svg>' : '') + esc(a.label) });
         } else {
@@ -3729,11 +3847,19 @@ ${knowledge()}`;
           const [a, b, c, d] = lotRect(q, r);
           const [x0, y0] = P(a, b), [x1, y1] = P(c, d);
           const info = L.lote(L.numerosLotes[q][r]);
-          const lot = h('button', { class: 'm3-lot' + (info.vendido ? ' is-sold' : ''), type: 'button', 'data-lot': info.n, style: `left:${x0}px;top:${y0}px;width:${x1 - x0}px;height:${y1 - y0}px`, 'aria-label': `${info.titulo}, ${info.area} m², ${info.situacaoTexto}. Mostra área, situação e os botões Google Earth e Google Maps` },
+          const lot = h('button', { class: 'm3-lot' + (info.vendido ? ' is-sold' : ''), type: 'button', 'data-lot': info.n, style: `left:${x0}px;top:${y0}px;width:${x1 - x0}px;height:${y1 - y0}px;--quadra:${info.quadraCor}`, 'aria-label': `${info.titulo}, ${info.quadraNome}, ${info.area} m², ${info.situacaoTexto}. Mostra área, situação e os botões Google Earth e Google Maps` },
             h('span', { class: 'm3-lot__tag', html: (info.vendido ? '<svg><use href="#i-key"/></svg>' : '') + info.numero }));
           lot.addEventListener('click', (e) => { e.stopPropagation(); if (this.dragged) return; this.showLot(info.n); });
           w.append(lot);
         }
+      });
+      // Nome de cada quadra na vertical, do lado de fora da coluna para não cobrir os números
+      L.quadras.forEach((quadra) => {
+        const [esq, dir, top, bot] = COLS[quadra.col];
+        // As duas colunas da esquerda levam o nome à esquerda (Rancharia 2 é a do meio); as da direita, à direita
+        const x = quadra.col < 2 ? esq - 2.2 : dir + 2.2;
+        const [px, py0] = P(x, top), [, py1] = P(x, bot);
+        w.append(h('span', { class: 'm3-quadra-label', 'aria-hidden': 'true', style: `left:${px}px;top:${(py0 + py1) / 2}px;--quadra:${quadra.cor}` }, quadra.curto));
       });
       // Marcadores dos espaços
       this.pins = {};
@@ -3756,15 +3882,20 @@ ${knowledge()}`;
         b.addEventListener('click', () => this.select(it.id));
         ol.append(h('li', { 'data-group': it.grupo }, b));
       });
-      // Lista dos 32 lotes (acessível por teclado e no celular)
-      for (let n = 1; n <= COLS.length * ROWS; n++) {
-        const lot = L.lote(n);
-        const b = h('button', { type: 'button', 'data-lot': n },
-          h('b', null, lot.numero), h('span', { class: 'm3-lotname' }, `${lot.area} m²`),
-          h('span', { class: 'lot-status lot-status--' + (lot.situacao || 'consulta'), html: (lot.vendido ? '<svg><use href="#i-key"/></svg>' : '') + esc(lot.situacao ? lot.situacaoTexto : 'Consultar') }));
-        b.addEventListener('click', () => this.showLot(n, { fly: true }));
-        ol.append(h('li', { 'data-group': 'lotes', hidden: '' }, b));
-      }
+      // Lista dos 32 lotes separada por quadra (acessível por teclado e no celular)
+      L.quadras.forEach((quadra) => {
+        const nums = [...L.numerosLotes[quadra.col]].sort((a, b) => a - b);
+        ol.append(h('li', { 'data-group': 'lotes', class: 'm3-quadra', style: `--quadra:${quadra.cor}`, hidden: '' },
+          h('span', null, quadra.nome), h('small', null, `${nums.length} lotes`)));
+        nums.forEach((n) => {
+          const lot = L.lote(n);
+          const b = h('button', { type: 'button', 'data-lot': n },
+            h('b', null, lot.numero), h('span', { class: 'm3-lotname' }, `${lot.area} m²`),
+            h('span', { class: 'lot-status lot-status--' + (lot.situacao || 'consulta'), html: (lot.vendido ? '<svg><use href="#i-key"/></svg>' : '') + esc(lot.situacao ? lot.situacaoTexto : 'Consultar') }));
+          b.addEventListener('click', () => this.showLot(n, { fly: true }));
+          ol.append(h('li', { 'data-group': 'lotes', hidden: '' }, b));
+        });
+      });
       $$('[data-m3d-filter]').forEach((b) => b.addEventListener('click', () => this.setFilter(b.dataset.m3dFilter)));
       document.addEventListener('click', (e) => {
         const g = e.target.closest('[data-plan-go]');
@@ -3918,16 +4049,14 @@ ${knowledge()}`;
         h('span', { class: 'm3-card__k' }, 'Lote residencial'),
         h('h3', null, lot.titulo),
         h('dl', { class: 'm3-lotinfo' },
+          h('div', null, h('dt', null, 'Quadra'), h('dd', null, h('span', { class: 'quadra-chip', style: `--quadra:${lot.quadraCor}` }, lot.quadraCurto))),
           h('div', null, h('dt', null, 'Posição'), h('dd', null, lot.posicao)),
           h('div', null, h('dt', null, 'Área'), h('dd', null, `${lot.area} m²${lot.areaConfirmada ? '' : ' (referência do catálogo)'}`)),
           h('div', null, h('dt', null, 'Situação'), h('dd', null, h('span', { class: 'lot-status lot-status--' + (lot.situacao || 'consulta') }, lot.situacaoTexto)))),
         h('div', { class: 'm3-card__actions' },
           vendido
             ? h('button', { class: 'btn btn--dark btn--sm', type: 'button', onclick: () => this.setFilter('lotes') }, 'Ver outros lotes')
-            : h('button', { class: 'btn btn--dark btn--sm', type: 'button', onclick: () => L.contact.consultLot(lot) }, 'Consultar este lote'),
-          L.leads.hasWhatsapp() && !vendido
-            ? h('a', { class: 'btn btn--wa btn--sm', href: L.contact.whatsappUrl({ lote: lot }), target: '_blank', rel: 'noopener', html: '<svg><use href="#i-wa"/></svg>WhatsApp' })
-            : null),
+            : h('button', { class: 'btn btn--wa btn--sm', type: 'button', onclick: () => L.contact.consultLot(lot), html: '<svg><use href="#i-wa"/></svg>Consultar no WhatsApp' })),
         // Contorno do lote no satélite (planta do site) e, só por escolha do visitante, Google Earth ou Google Maps
         L.botoesMapa(lot, { satelite: true }),
         h('div', { class: 'm3-card__links' },
@@ -4111,7 +4240,7 @@ ${knowledge()}`;
         rooms,
         h('div', { class: 'spec__actions' },
           h('button', { class: 'btn btn--dark btn--sm', type: 'button', onclick: () => L.luna.ask('casa-' + c.id) }, 'Perguntar à Luma'),
-          h('button', { class: 'btn btn--line btn--sm', type: 'button', onclick: () => { L.contact.prefill(c.nome); scrollToId('contato'); } }, 'Tenho interesse')));
+          h('button', { class: 'btn btn--line btn--sm', type: 'button', onclick: () => L.contact.prefill(c.nome) }, 'Tenho interesse')));
 
       this.root.replaceChildren(viewer, spec);
     },
@@ -4127,16 +4256,19 @@ ${knowledge()}`;
 })(window.Lumoa);
 
 /* components/galeria.js */
-/* Galeria organizada (mapa por lugar, abas com contagem e cartões) + lightbox com ampliação, arraste e teclado */
+/* Galeria no formato catálogo: cartão lateral com mapa e lugares, abas com contagem
+   e cartões em 2 colunas (foto + etiquetas + título) + lightbox com ampliação, arraste e teclado */
 (function (L) {
   const { $, $$, h } = L.ui;
-  // Quantas imagens aparecem de cada vez
-  const pagina = () => (window.matchMedia('(max-width: 640px)').matches ? 4 : 6);
+  // Quantas imagens aparecem de cada vez (3 linhas de 2 cartões)
+  const pagina = () => 6;
   // Categorias que têm um lugar dentro do condomínio. pos = % x, % y na implantação humanizada
   const LUGARES = [['acessos', [74.2, 83]], ['casas', [49, 50]], ['lazer', [47, 17.5]], ['piscina', [24, 8.2]], ['rooftop', [14.5, 15]]];
 
   const nomeCat = (k) => L.data.categoriasGaleria.find(([c]) => c === k)[1];
   const daCat = (k) => L.data.galeria.filter((g) => k === 'todas' || g.cat === k);
+  const tagCls = (g) => 'g-pill' + (g.tipo === 'foto' ? ' g-pill--foto' : g.cat === 'dunas' ? ' g-pill--regiao' : '');
+  const lugar = (g) => (g.cat === 'dunas' ? 'Lençóis Maranhenses · MA' : 'Lumoa Dunes · Santo Amaro');
 
   L.gallery = {
     cat: 'todas',
@@ -4154,7 +4286,8 @@ ${knowledge()}`;
       const map = $('#galleryMap');
       map.append(h('img', { src: L.img('implantacao-humanizada', true), alt: '', loading: 'lazy' }));
       LUGARES.forEach(([k, [x, y]]) => {
-        const pino = botao(k, { class: 'gal-pin', style: `left:${x}%;top:${y}%`, 'aria-label': nomeCat(k), title: nomeCat(k) });
+        const pino = botao(k, { class: 'gal-pin', style: `left:${x}%;top:${y}%`, 'aria-label': nomeCat(k) },
+          h('span', { class: 'gal-pin__label' }, nomeCat(k)));
         // Em tela estreita o mapa fica acima das imagens: leva o visitante até o resultado
         pino.addEventListener('click', () => {
           if (!window.matchMedia('(max-width: 900px)').matches) return;
@@ -4189,17 +4322,21 @@ ${knowledge()}`;
       const lb = items.map((g) => ({ ...g, legenda: `${g.legenda} · ${L.imgTipo(g)}` }));
       const visiveis = items.slice(0, this.limite);
       this.grid.replaceChildren(...visiveis.map((g, i) => {
-        const anim = i < jaVisiveis ? 'animation:none' : `animation-delay:${(i - jaVisiveis) * 0.05}s`;
+        const anim = i < jaVisiveis ? 'animation:none' : `animation-delay:${(i - jaVisiveis) * 0.04}s`;
         const b = h('button', { class: 'g-card', type: 'button', 'aria-label': `Ampliar: ${g.legenda}. ${L.imgTipo(g)}`, style: anim },
           h('span', { class: 'g-card__media' },
             h('img', { src: L.img(g.src, g.forma !== 'w'), alt: '', loading: 'lazy', style: g.foco ? `object-position:${g.foco}` : null }),
-            h('em', { class: 'g-tag' + (g.tipo === 'foto' ? ' g-tag--foto' : '') }, L.imgTipo(g))),
-          h('span', { class: 'g-card__body' }, h('strong', null, g.legenda), h('small', null, nomeCat(g.cat))));
+            h('span', { class: 'g-pills' }, h('em', { class: tagCls(g) }, L.imgTipo(g))),
+            h('small', { class: 'g-card__where' }, lugar(g))),
+          h('span', { class: 'g-card__body' },
+            h('strong', null, g.legenda),
+            h('small', null, nomeCat(g.cat))));
         b.addEventListener('click', () => L.lightbox.open(lb, i));
         return b;
       }));
+      const falta = items.length - visiveis.length;
       $('#galleryCount').innerHTML = `<b>${visiveis.length}</b> de ${items.length} ${items.length === 1 ? 'imagem' : 'imagens'}`;
-      $('#galleryMore').hidden = visiveis.length >= items.length;
+      $('#galleryMore').hidden = falta <= 0;
     },
   };
 
@@ -4276,143 +4413,61 @@ ${knowledge()}`;
 })(window.Lumoa);
 
 /* components/contato.js */
-/* Contato (formulário), localização e painel da equipe */
+/* Contato pelo WhatsApp, localização e painel da equipe */
 (function (L) {
   const { $, $$, h, esc, toast, copyText } = L.ui;
 
   L.contact = {
     init() {
-      this.form = $('#leadForm');
-      if (!this.form) return;
-      const tel = $('#f-tel');
-      tel.addEventListener('input', () => { tel.value = L.leads.formatPhone(tel.value); });
-      this.form.addEventListener('submit', (e) => { e.preventDefault(); this.submit(); });
-      $$('input, textarea', this.form).forEach((el) => el.addEventListener('input', () => el.closest('.field, .consent')?.classList.remove('has-error')));
-      $('#f-consent').addEventListener('change', () => $('#consentWrap').classList.remove('has-error'));
-      $('#f-interesse').addEventListener('change', () => { if ($('#f-interesse').value !== 'Lotes') this.setLot(null); });
       // Seção que o visitante está vendo: vai junto na mensagem do WhatsApp
       L.bus.addEventListener('section', (e) => { this.section = e.detail; });
       this.globalButtons();
-      this.direct();
     },
 
-    /** Mensagem pronta do WhatsApp, com o lote ou a seção de origem */
-    whatsappUrl({ lote, secao } = {}) {
+    /** Link do WhatsApp com mensagem pronta: lote escolhido, texto próprio ou a seção de origem */
+    whatsappUrl({ lote, secao, texto } = {}) {
       const SECOES = { inicio: 'a página inicial', empreendimento: 'o empreendimento', implantacao: 'os lotes na maquete', localizacao: 'a localização',
         lazer: 'o lazer', galeria: 'a galeria', faq: 'as dúvidas frequentes', contato: 'o contato', casas: 'os projetos de casa' };
       const s = secao || this.section;
       let text = 'Olá! Gostaria de falar com um consultor sobre o Lumoa Dunes.';
-      if (lote) text = `Olá! Tenho interesse no ${lote.ref} do Lumoa Dunes. Pode me passar valores, condições e a situação atual desse lote?`;
+      if (texto) text = texto;
+      else if (lote) text = `Olá! Tenho interesse no ${lote.ref}${lote.quadraNome ? ` (${lote.quadraNome})` : ''} do Lumoa Dunes. Pode me passar valores, condições e a situação atual desse lote?`;
       else if (s && SECOES[s]) text += ` Estava vendo ${SECOES[s]} no site.`;
       return L.leads.whatsappUrl(text);
+    },
+
+    /** Abre a conversa no WhatsApp (chamar a partir de um clique). Sem número configurado, a Luma atende. */
+    openWhatsapp(opts) {
+      const url = this.whatsappUrl(opts);
+      if (url) { window.open(url, '_blank', 'noopener'); return; }
+      L.luna?.open?.();
     },
 
     /** Botões espalhados pela página: WhatsApp [data-wa], Agendar visita [data-visit], Política de privacidade [data-privacy] */
     globalButtons() {
       const wa = L.leads.hasWhatsapp();
-      $$('[data-wa]').forEach((a) => { a.hidden = !wa; });
+      $$('[data-wa]').forEach((a) => { a.hidden = !wa; if (wa) a.href = this.whatsappUrl(); });
       document.addEventListener('click', (e) => {
         const a = e.target.closest('[data-wa]');
         if (a) { a.href = this.whatsappUrl(); return; } // atualiza o contexto no momento do clique
         if (e.target.closest('[data-visit]')) { e.preventDefault(); this.scheduleVisit(); return; }
-        if (e.target.closest('[data-privacy]')) { e.preventDefault(); L.privacy.open(); return; }
-        if (e.target.closest('[data-lot-clear]')) { this.setLot(null); $('#f-msg').value = ''; }
+        if (e.target.closest('[data-privacy]')) { e.preventDefault(); L.privacy.open(); }
       });
     },
 
     scheduleVisit() {
-      this.setLot(null);
-      this.prefill('Agendar uma visita', 'Gostaria de agendar uma visita ao Lumoa Dunes. Melhor dia e horário para mim: ');
-      L.ui.scrollToId('contato');
+      this.openWhatsapp({ texto: 'Olá! Gostaria de agendar uma visita ao Lumoa Dunes. Quais dias e horários estão disponíveis?' });
     },
 
-    /** "Consultar este lote": leva a identificação do lote ao formulário */
+    /** "Consultar este lote": abre o WhatsApp já com o lote identificado */
     consultLot(lote) {
-      this.setLot(lote);
-      this.prefill('Lotes', `Tenho interesse no ${lote.ref}. Gostaria de saber valores, condições e a situação atual desse lote.`);
-      L.ui.scrollToId('contato');
+      this.openWhatsapp({ lote });
       L.bus.dispatchEvent(new CustomEvent('lot-consult', { detail: lote.numero }));
     },
 
-    setLot(lote) {
-      const inp = $('#f-lote'), tag = $('#loteTag');
-      if (!inp) return;
-      inp.value = lote ? lote.ref : '';
-      tag.hidden = !lote;
-      if (lote) tag.querySelector('span').textContent = lote.ref;
-    },
-
-    direct() {
-      const box = $('#contactDirect');
-      const cfg = L.config;
-      const parts = [];
-      if (L.leads.hasWhatsapp()) {
-        parts.push(h('a', { class: 'btn btn--wa', href: this.whatsappUrl({ secao: 'contato' }), 'data-wa': '', target: '_blank', rel: 'noopener', html: '<svg><use href="#i-wa"/></svg>Falar com um consultor no WhatsApp' }));
-      }
-      parts.push(h('button', { class: 'btn btn--line', type: 'button', 'data-visit': '' }, 'Agendar visita'));
-      if (L.leads.hasWhatsapp()) {
-        const num = cfg.whatsapp.replace(/\D/g, '');
-        parts.push(h('span', { class: 'copy-line', style: { color: 'var(--muted)', fontSize: '.9rem' } }, 'WhatsApp oficial: ', h('strong', null, '+' + num)));
-      }
-      if (cfg.email) parts.push(h('span', { class: 'copy-line', style: { color: 'var(--muted)', fontSize: '.9rem' } }, 'E-mail: ', h('strong', null, cfg.email)));
-      parts.push(h('button', { class: 'link', type: 'button', 'data-luna-intent': 'consultor' }, 'Prefere falar com a Luma? Ela registra seu contato.'));
-      box.replaceChildren(...parts);
-    },
-
-    prefill(interesse, msg) {
-      const sel = $('#f-interesse');
-      if (!sel) return; // formulário já enviado
-      if (interesse) [...sel.options].forEach((o) => { if (o.text === interesse) sel.value = o.text; });
-      if (msg) $('#f-msg').value = msg;
-      setTimeout(() => $('#f-nome').focus({ preventScroll: true }), 700);
-    },
-
-    async submit() {
-      const fd = new FormData(this.form);
-      const lead = Object.fromEntries(fd.entries());
-      lead.consentimento = $('#f-consent').checked;
-      const errors = L.leads.validate(lead);
-      $$('.field', this.form).forEach((f) => { f.classList.remove('has-error'); const e = f.querySelector('.err'); if (e) e.textContent = ''; });
-      $('#consentWrap').classList.toggle('has-error', !!errors.consentimento);
-      Object.entries(errors).forEach(([k, msg]) => {
-        const input = this.form.querySelector(`[name="${k}"]`);
-        const f = input && input.closest('.field');
-        if (f) { f.classList.add('has-error'); f.querySelector('.err').textContent = msg; }
-      });
-      const status = $('#formStatus');
-      if (Object.keys(errors).length) {
-        status.className = 'form__status err';
-        status.textContent = errors.consentimento && Object.keys(errors).length === 1 ? errors.consentimento : 'Revise os campos destacados.';
-        const first = this.form.querySelector('.has-error input, .has-error textarea, #f-consent');
-        if (first) first.focus();
-        return;
-      }
-      const btn = $('#formSubmit');
-      btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>Enviando';
-      status.className = 'form__status'; status.textContent = '';
-      const res = await L.leads.submit({ ...lead, origem: 'formulario' });
-      btn.disabled = false; btn.innerHTML = 'Enviar <svg><use href="#i-send"/></svg>';
-      this.result(res, lead);
-    },
-
-    result(res, lead) {
-      const status = $('#formStatus');
-      if (res.ok && res.channel !== 'whatsapp') {
-        this.form.replaceChildren(h('div', { class: 'form-success' },
-          h('div', { class: 'check', html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' }),
-          h('h3', null, `Obrigada, ${lead.nome.split(' ')[0]}!`),
-          h('p', { style: { color: 'var(--ink-2)' } }, 'Recebemos seus dados. Um consultor do Lumoa Dunes vai entrar em contato pelo telefone informado.'),
-          h('button', { class: 'btn btn--line btn--sm', type: 'button', 'data-luna-open': '' }, 'Continuar com a Luma')));
-        toast('Contato enviado para a equipe comercial.');
-        L.bus.dispatchEvent(new CustomEvent('lead', { detail: lead }));
-      } else if (res.channel === 'whatsapp') {
-        status.className = 'form__status ok';
-        status.replaceChildren('Finalize o envio pelo WhatsApp: ', h('a', { href: res.url, target: '_blank', rel: 'noopener', style: { fontWeight: 600 } }, 'abrir conversa com a equipe'));
-      } else {
-        status.className = 'form__status err';
-        status.replaceChildren('Não conseguimos enviar agora. Seus dados ficaram salvos neste aparelho. ',
-          h('button', { type: 'button', class: 'link-arrow', onclick: () => copyText(res.text) }, 'Copiar meus dados'));
-      }
+    /** Interesse em um projeto de casa (ou outro assunto): abre o WhatsApp com o assunto */
+    prefill(interesse) {
+      this.openWhatsapp(interesse ? { texto: `Olá! Tenho interesse na ${interesse} do Lumoa Dunes. Pode me passar mais informações?` } : {});
     },
   };
 
@@ -4460,11 +4515,7 @@ ${knowledge()}`;
       });
     },
     askLocation() {
-      const wa = L.leads.whatsappUrl('Olá! Pode me enviar a localização exata da entrada do Lumoa Dunes e como chegar?');
-      if (wa) { window.open(wa, '_blank', 'noopener'); return; }
-      L.contact.setLot(null);
-      L.contact.prefill('Conhecer o empreendimento', 'Gostaria de receber a localização exata da entrada e as orientações de acesso.');
-      L.ui.scrollToId('contato');
+      L.contact.openWhatsapp({ texto: 'Olá! Pode me enviar a localização exata da entrada do Lumoa Dunes e como chegar?' });
     },
   };
 
@@ -4514,7 +4565,7 @@ ${knowledge()}`;
       list.replaceChildren(h('p', { class: 'empty' }, 'Carregando contatos…'));
       try {
         const rows = await L.leads.listAll();
-        if (!rows.length) { list.replaceChildren(h('p', { class: 'empty' }, 'Nenhum interessado ainda. Os contatos enviados pelo formulário e pela Luma aparecem aqui.')); return; }
+        if (!rows.length) { list.replaceChildren(h('p', { class: 'empty' }, 'Nenhum contato registrado. Com o WhatsApp ativo, o atendimento acontece direto na conversa.')); return; }
         list.replaceChildren(...rows.map((r) => h('div', { class: 'lead-row' },
           h('strong', null, r.nome || 'Sem nome'),
           h('span', null, [r.telefone, r.email].filter(Boolean).join(' · ')),
@@ -4559,8 +4610,6 @@ ${knowledge()}`;
     },
   };
 
-  // Lote vendido fica em tom neutro, com a chave junto ao número
-  const SOLD = { fillColor: '#8a7f6a', fillOpacity: 0.9 };
 
   const fmtArea =(m2) => m2.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const fmtM = (m) => m.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -4735,6 +4784,13 @@ ${knowledge()}`;
       Lf.DomEvent.disableClickPropagation(this.panel);
       Lf.DomEvent.disableScrollPropagation(this.panel);
 
+      // Legenda das quadras (cores da planta comercial) e dos vendidos
+      const legend = h('ul', { class: 'lotmap__legend', 'aria-label': 'Legenda' },
+        ...L.quadras.map((q) => h('li', { style: `--quadra:${q.cor}` }, q.nome)),
+        h('li', { class: 'is-key', html: '<svg><use href="#i-key"/></svg>Lotes vendidos' }));
+      this.box.append(legend);
+      Lf.DomEvent.disableClickPropagation(legend);
+
       // Volta ao enquadramento do condomínio
       const reset = h('button', { class: 'tool lotmap__reset', type: 'button', 'aria-label': 'Centralizar o condomínio', title: 'Centralizar o condomínio', html: '<svg><use href="#i-pin"/></svg>' });
       reset.addEventListener('click', (e) => { e.stopPropagation(); this.fit(); });
@@ -4761,7 +4817,9 @@ ${knowledge()}`;
 
     /** Estilo do lote quando não está selecionado */
     restStyle(n) {
-      return L.lote(n).vendido ? { ...this.styles.base, ...SOLD } : this.styles.base;
+      // Cor da quadra, como na planta comercial; o vendido continua com a chave junto ao número
+      const lot = L.lote(n);
+      return { ...this.styles.base, fillColor: lot.quadraCor, fillOpacity: this.base === 'sat' ? 0.4 : (lot.vendido ? 0.7 : 0.9) };
     },
 
     fit() {
@@ -4778,22 +4836,20 @@ ${knowledge()}`;
       layer.setStyle(this.styles.active); layer.bringToFront();
       const lote = L.lote(n), num = lote.numero;
       const d = dims(f.geometry.coordinates[0]);
-      const wa = !lote.vendido && L.leads.hasWhatsapp && L.leads.hasWhatsapp();
       const close = h('button', { class: 'lotmap__close', type: 'button', 'aria-label': 'Fechar', html: '&times;' });
       close.addEventListener('click', () => this.close());
-      const consult = h('button', { class: 'btn btn--dark btn--sm', type: 'button' }, 'Consultar este lote');
+      const consult = h('button', { class: 'btn btn--wa btn--sm', type: 'button', html: '<svg><use href="#i-wa"/></svg>Consultar no WhatsApp' });
       consult.addEventListener('click', () => L.contact.consultLot(lote));
       this.panel.replaceChildren(...[
         close,
         h('p', { class: 'lotmap__eyebrow' }, 'Planta georreferenciada'),
         h('h3', { class: 'lotmap__title' }, `Lote ${num}`),
+        h('span', { class: 'quadra-chip', style: `--quadra:${lote.quadraCor}` }, lote.quadraNome),
         h('dl', { class: 'lotmap__facts' },
           h('div', null, h('dt', null, 'Área'), h('dd', null, `${fmtArea(f.properties.area_m2)} m²`)),
           h('div', null, h('dt', null, 'Medidas'), h('dd', null, `${fmtM(d.frente)} × ${fmtM(d.fundo)} m`)),
           h('div', null, h('dt', null, 'Situação'), h('dd', null, lote.situacao ? lote.situacaoTexto : 'Sob consulta'))),
-        lote.vendido && !wa ? null : h('div', { class: 'lotmap__actions' },
-          lote.vendido ? null : consult,
-          wa ? h('a', { class: 'btn btn--wa btn--sm', href: L.contact.whatsappUrl({ lote }), target: '_blank', rel: 'noopener', html: '<svg><use href="#i-wa"/></svg>WhatsApp' }) : null),
+        lote.vendido ? null : h('div', { class: 'lotmap__actions' }, consult),
         L.botoesMapa(lote),
         h('p', { class: 'lotmap__note' }, 'Área e medidas calculadas a partir das coordenadas da planta. Os valores oficiais constam na matrícula do lote.'),
       ].filter(Boolean));

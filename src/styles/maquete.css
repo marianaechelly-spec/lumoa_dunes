@@ -90,3 +90,13 @@
 .maquete__filters { flex-wrap: wrap; gap: 10px 18px; }
 .maquete__filters button[data-m3d-filter="lotes"] { color: var(--gold-soft); }
 .maquete__filters button[data-m3d-filter="lotes"].is-on { color: var(--shell); }
+
+/* Quadras (cores da planta comercial): lotes tingidos e nome de cada quadra */
+.m3-lot { background: color-mix(in srgb, var(--quadra, transparent) 34%, transparent); box-shadow: inset 0 0 0 1px rgba(251, 248, 242, 0.35); }
+.m3-lot:hover { background: color-mix(in srgb, var(--quadra, #d6bd92) 55%, transparent); }
+.m3-quadra-label { position: absolute; z-index: 2; transform: translate(-50%, -50%) rotate(-90deg) scale(var(--inv)); font-size: 12px; font-weight: 700; line-height: 1.3; letter-spacing: 0.03em; white-space: nowrap; padding: 1px 8px; border-radius: 99px; color: #fff; background: color-mix(in srgb, var(--quadra) 68%, #000); border: 1px solid rgba(255, 255, 255, 0.65); pointer-events: none; }
+.m3-quadra { display: flex; align-items: baseline; gap: 10px; padding: 16px 0 6px; border-bottom: 2px solid var(--quadra); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--shell); }
+.m3-quadra::before { content: ""; align-self: center; width: 10px; height: 10px; border-radius: 2px; background: var(--quadra); }
+.m3-quadra small { margin-left: auto; white-space: nowrap; font-weight: 400; letter-spacing: 0.02em; text-transform: none; color: rgba(251, 248, 242, 0.6); }
+.quadra-chip { display: inline-flex; align-items: center; gap: 7px; }
+.quadra-chip::before { content: ""; width: 10px; height: 10px; border-radius: 2px; background: var(--quadra); }
