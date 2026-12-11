@@ -63,11 +63,9 @@
 <main>
 <!-- ================= HERÓI ================= -->
 <section class="hero" id="inicio" aria-label="Lumoa Dunes">
-  <div class="hero__slides" id="heroSlides">
-    <figure class="hero__slide is-on"><img src="assets/img/hero-lagoa.webp" alt="Dunas de areia clara e lagoa azul dos Lençóis Maranhenses" fetchpriority="high" style="object-position:50% 70%"></figure>
-    <figure class="hero__slide"><img data-src="assets/img/aereo-condominio.webp" alt="Vista aérea do condomínio Lumoa Dunes ao pôr do sol, com os Lençóis ao fundo" style="object-position:50% 45%"></figure>
-    <figure class="hero__slide"><img data-src="assets/img/piscina-gazebo.webp" alt="Piscina com cascata, gazebo e bar molhado do Lumoa Dunes"></figure>
-    <figure class="hero__slide"><img data-src="assets/img/rooftop-musica.webp" alt="Rooftop com mirante ao entardecer, com música ao vivo" style="object-position:45% 50%"></figure>
+  <div class="hero__video">
+    <video id="heroVideo" muted loop playsinline preload="none" poster="assets/img/entrada-lencois-poster.webp" aria-hidden="true"
+      data-webm="assets/video/entrada-lencois.webm" data-mp4="assets/video/entrada-lencois.mp4"></video>
   </div>
   <div class="hero__shade"></div>
   <div class="wrap hero__content">
@@ -83,12 +81,7 @@
     </div>
   </div>
   <div class="wrap hero__bar">
-    <ol class="hero__dots" id="heroDots" aria-label="Imagens em destaque">
-      <li><button type="button" class="is-on" data-slide="0"><b>01</b>Lençóis Maranhenses<i></i></button></li>
-      <li><button type="button" data-slide="1"><b>02</b>O condomínio<i></i></button></li>
-      <li><button type="button" data-slide="2"><b>03</b>Piscina com bar molhado<i></i></button></li>
-      <li><button type="button" data-slide="3"><b>04</b>Rooftop com mirante<i></i></button></li>
-    </ol>
+    <button class="hero__play" type="button" id="heroPlay" aria-pressed="false" hidden><span class="hero__play-ico" aria-hidden="true"></span><span class="hero__play-txt">Pausar vídeo</span></button>
     <a class="hero__scroll" href="#empreendimento">Role para descobrir</a>
   </div>
 </section>
@@ -111,6 +104,21 @@
       <dl class="facts__nums" id="numbers"></dl>
     </div>
   </div>
+</section>
+
+<!-- ================= FRASE DE EFEITO (vista de cima com as casas) ================= -->
+<section class="punch" id="destaque" aria-labelledby="t-punch">
+  <picture class="punch__img">
+    <source media="(max-width: 640px)" srcset="assets/img/condominio-casas-cima-sm.webp">
+    <img src="assets/img/condominio-casas-cima.webp" alt="Vista de cima do Lumoa Dunes com as 32 casas, piscinas, ruas arborizadas e o lazer cercados pelas dunas" loading="lazy" data-parallax="0.08">
+  </picture>
+  <div class="punch__in" data-reveal>
+    <p class="punch__kicker"><span>32 lotes · Santo Amaro</span><span class="punch__sep"> · </span><span>Lençóis Maranhenses</span></p>
+    <h2 class="punch__title" id="t-punch">Onde as dunas<br>viram <em>endereço</em>.</h2>
+    <span class="punch__rule" aria-hidden="true"></span>
+    <a class="btn btn--gold" href="#implantacao" data-lots-go>Escolher meu lote</a>
+  </div>
+  <p class="punch__note">Imagem ilustrativa</p>
 </section>
 
 <!-- ================= MAQUETE (implantação humanizada) ================= -->

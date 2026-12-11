@@ -14,7 +14,6 @@
   .nav, .header__cta { display: none; }
   .menu-btn { display: block; }
   .hero__scroll { display: none; }
-  .hero__dots button { padding-right: 18px; }
   .intro-grid, .location { grid-template-columns: 1fr; }
   .intro-grid__img { aspect-ratio: 4 / 3; }
   .section-top, .maquete-head { grid-template-columns: 1fr; align-items: start; }
@@ -51,9 +50,6 @@
   .hero__sub { font-size: 1rem; padding-right: 96px; }
   .hero__actions { width: calc(100% - 110px); }
   .hero__actions .btn { width: 100%; }
-  .hero__dots li:not(:first-child) button { font-size: 0; gap: 0; }
-  .hero__dots li:not(:first-child) b { font-size: 0.75rem; }
-  .hero__dots button { padding: 14px 16px 16px 0; }
   .facts__nums { grid-template-columns: 1fr 1fr; gap: 28px 0; }
   .facts__nums div:nth-child(odd) { border-left: 0; padding-left: 0; }
   .rail .slide { width: 78vw; }
@@ -92,7 +88,6 @@
 
 @media (max-width: 1366px) and (min-width: 1025px) {
   .hero__scroll { display: none; }
-  .hero__dots button { white-space: nowrap; padding-right: 16px; }
 }
 @media (max-width: 640px) { .btn--3d { display: none; } }
 
@@ -119,10 +114,22 @@
   .compare td[colspan] { grid-column: 1 / -1; }
 }
 
-/* Celular: a 1ª foto sobe (menos céu, mais dunas) e a sombra acompanha o texto em qualquer altura de tela */
+/* Celular: a sombra acompanha o texto em qualquer altura de tela */
 @media (max-width: 640px) {
-  .hero__slide:first-child img { position: absolute; left: 0; top: -32%; height: 132%; }
   .hero__shade { background: linear-gradient(180deg, rgba(8,42,43,0.5) 0%, rgba(8,42,43,0) 18%, rgba(8,42,43,0) 70%, rgba(8,42,43,0.6) 100%); }
   .hero__content::before { content: ""; position: absolute; z-index: -1; left: 50%; width: 100vw; transform: translateX(-50%); top: -64px; bottom: -90px; background: linear-gradient(180deg, rgba(8,42,43,0) 0, rgba(8,42,43,0.55) 80px, rgba(8,42,43,0.72) 55%, rgba(8,42,43,0.88) 100%); pointer-events: none; }
   .hero__kicker { text-shadow: 0 1px 10px rgba(0,0,0,0.6); }
+}
+
+/* Frase de efeito: no celular a foto vertical ocupa a tela inteira e o texto fica confortável */
+@media (max-width: 640px) {
+  .punch { min-height: 100svh; max-height: 820px; }
+  .punch__img img { object-position: 50% 50%; }
+  .punch__img::after { background: radial-gradient(ellipse 95% 50% at 50% 50%, rgba(8,42,43,0.82) 0%, rgba(8,42,43,0.6) 55%, rgba(8,42,43,0.25) 100%); }
+  .punch__in { gap: 18px; }
+  .punch__kicker { font-size: 0.6875rem; letter-spacing: 0.16em; max-width: 26ch; line-height: 1.6; }
+  .punch__title { font-size: clamp(2.3rem, 11vw, 3.2rem); }
+  .punch__note { left: 50%; transform: translateX(-50%); }
+  .punch__sep { display: none; }
+  .punch__kicker span:last-child { display: block; }
 }

@@ -95,7 +95,6 @@
 @media (min-width: 1440px) and (max-width: 1599px) { html.luna-push .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1440px) and (max-width: 1766px) {
   html.luna-push .hero__scroll { display: none; }
-  html.luna-push .hero__dots button { white-space: nowrap; padding-right: 16px; }
 }
 .lstage { position: relative; z-index: 80; }
 /* Com o menu do celular aberto a conversa sai da frente */
